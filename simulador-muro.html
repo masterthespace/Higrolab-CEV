@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>HIGROLAB · Simulador de muro y U</title><link href="styles.css" rel="stylesheet"/>
+<meta content="strict-origin-when-cross-origin" name="referrer"/><link rel="stylesheet" href="assets/higrolab-light-ui.css">
+<link rel="stylesheet" href="assets/higrolab-compact.css">
+<link rel="stylesheet" href="assets/higrolab-v882.css">
+<link rel="stylesheet" href="assets/higrolab-japandi.css">
+<link rel="stylesheet" href="assets/higrolab-petroleum-white.css">
+<!-- HIGROLAB V8.8.5 FINAL VIVID -->
+<!-- HIGROLAB V8.9.10 -->
+<!-- HIGROLAB V8.9.12 PUBLICA -->
+<!-- HIGROLAB V8.9.13 · PUBLICA FINAL -->
+</head><body class="hl-ui hl-envelope hl-compact-v881 hl-v882 hl-japandi hl-petroleum-white">
+<header class="top">
+<div class="wrap nav"><a class="brand hl-brand" href="index.html"><span class="brand-icon"></span><span class="hl-brand-copy"><span>HIGRO<em>LAB</em></span><small>BUILDING SCIENCE</small></span></a><div class="nav-actions"><button class="nav-back-btn" type="button" data-higrolab-back aria-label="Volver a la página anterior"><span aria-hidden="true">←</span> Atrás</button><nav class="navlinks"><a href="index.html"><span class="hl-nav-dot hl-dot-home"></span>Inicio</a><a class="active" href="calculadoras.html"><span class="hl-nav-dot hl-dot-tools"></span>Herramientas</a><a href="zona-interactiva.html"><span class="hl-nav-dot hl-dot-zone"></span>Zona interactiva</a></nav><a class="hl-nav-solar" href="simulador-solar.html"><span class="hl-nav-sun">☀</span><span class="hl-nav-solar-label">Solar Studio</span></a></div></div><div class="wrap hero mini-hero"><div class="eyebrow">Envolvente térmica · simulador interactivo</div><h1>Construye el muro, calcula U y simula una mejora de aislación</h1><p>Agrega capas, modifica espesores y conductividades, observa el perfil térmico y compara el muro actual con una solución mejorada.</p><div class="subnav"><a href="#capas">Capas</a><a href="#resultados">Resultados</a><a href="#mejora">Simular aislación</a><a href="#perfil">Perfil térmico</a></div></div></header>
+<main class="wrap main"><div class="calc-grid">
+<section class="card" id="capas"><div class="section-head"><div><p class="kicker">01 · Composición</p><h2>Capas del elemento</h2></div><span class="tool-tag new">Interactiva</span></div>
+<div class="form-grid"><div class="field"><label>Temperatura interior</label><input id="ti" step="0.1" type="number" value="20"/></div><div class="field"><label>Temperatura exterior</label><input id="te" step="0.1" type="number" value="5"/></div><div class="field"><label>HR interior</label><input id="rh" max="100" min="1" step="1" type="number" value="65"/></div><div class="field"><label for="area">Área del muro (opcional) <b>[m²]</b></label><input id="area" min="0" step="0.1" type="number" value="20" inputmode="decimal"/><small>Solo se usa para calcular la pérdida térmica total en W. No modifica U, temperatura superficial ni riesgo de condensación.</small></div></div>
+<div class="section-divider"></div><div class="table-shell"><table class="data-table"><thead><tr><th>Material</th><th>Espesor mm</th><th>λ W/m·K</th><th>R m²K/W</th><th>Origen</th><th></th></tr></thead><tbody id="layers"></tbody></table></div>
+<div class="action-row"><button class="btn btn-dark btn-small" id="addLayer">+ Agregar capa</button><button class="btn btn-outline btn-small" id="presetBrick">Muro ladrillo</button><button class="btn btn-outline btn-small" id="presetTimber">Tabique liviano</button></div><p class="note">Cada material indica ahora el origen del valor λ. Los valores marcados como <b>orientativos</b> deben reemplazarse por el dato del producto, ensayo o fuente normativa aplicable antes de usar el resultado como memoria técnica.</p>
+<div class="wall-method-card">
+  <div class="section-head compact-head"><div><p class="kicker">Método de cálculo</p><h3>Tipo de muro y continuidad de sus capas</h3></div><span class="calc-origin normative">NCh853 · método térmico</span></div>
+  <div class="wall-method-tabs">
+    <button id="methodHomogeneous" type="button" class="active">Solo capas continuas</button>
+    <button id="methodFrame" type="button">Incluye entramado (montantes + aislante)</button>
+  </div>
+  <div id="frameControls" class="frame-controls hidden">
+    <div class="form-grid">
+      <div class="field"><label>Capa con aislante entre montantes</label><select id="frameLayer"></select></div>
+      <div class="field"><label>Fracción de montantes [%]</label><input id="studFraction" type="number" min="1" max="50" step="1" value="15"></div>
+      <div class="field"><label>λ montante [W/m·K]</label><input id="studLambda" type="number" min=".03" max="5" step=".01" value=".13"></div>
+    </div>
+    <div class="method-warning"><b>¿Qué cambia?</b> En una capa continua el calor atraviesa el mismo material en toda la superficie. En un entramado existen dos caminos paralelos: aislante y montantes. HIGROLAB calcula los límites inferior y superior de Rt, obtiene su promedio y comprueba el error relativo. Si el error supera 20%, avisa que para acreditación corresponde aplicar el método detallado NCh853 u otra alternativa admitida. La lectura sigue siendo gráfica y simple.<div id="frameDiagram" class="frame-diagram"></div></div>
+  </div>
+</div>
+</section>
+<section class="card" id="resultados"><div class="section-head"><div><p class="kicker">02 · Desempeño</p><h2>Resultado del muro actual</h2></div></div><div class="summary-grid"><div class="stat"><small>Resistencia total Rt</small><strong id="rt">—</strong><em>m²K/W</em></div><div class="stat"><small>Transmitancia U</small><strong id="u">—</strong><em>W/m²K</em></div><div class="stat"><small>Temperatura superficial interior</small><strong id="tsi">—</strong><em>°C</em></div><div class="stat"><small>Pérdida instantánea del muro</small><strong id="loss">—</strong><em>W</em></div></div><div class="callout" id="dewCallout" style="margin-top:14px">—</div>
+<div class="u-explain-card">
+  <div><small>¿QUÉ SIGNIFICA U?</small><strong id="uExplain">—</strong></div>
+  <div class="heat-arrow"><span>INTERIOR</span><b>→</b><span>EXTERIOR</span></div>
+</div>
+<div class="section-divider"></div><p class="kicker">Representación del muro</p><div class="material-stack" id="stack"></div><div class="legend-row"><span>Exterior ←</span><span>→ Interior</span></div>
+<div class="section-divider"></div>
+<div class="section-head compact-head"><div><p class="kicker">Lectura didáctica</p><h3>¿Qué capa aporta la resistencia térmica?</h3></div></div>
+<div id="resistanceContribution" class="resistance-contribution"></div><div class="support-status-card"><div class="section-head compact-head"><div><p class="kicker">Respaldo del resultado</p><h3>¿Qué tan normativo es este cálculo?</h3></div><span class="tool-tag new">Transparente</span></div><div id="supportStatus"></div></div>
+</section>
+<section class="card full" id="mejora">
+  <div class="section-head">
+    <div><p class="kicker">03 · Comparador</p><h2>¿Qué quieres evaluar?</h2></div>
+    <span class="note">La aislación adicional se ubica por el exterior en este simulador.</span>
+  </div>
+
+  <div class="compare-mode-tabs">
+    <button id="modeOriginal" type="button" class="compare-mode-btn"><small>OPCIÓN 1</small><b>Seguir con mi muro original</b><span>Revisar su comportamiento sin agregar capas.</span></button>
+    <button id="modeInsulate" type="button" class="compare-mode-btn active"><small>OPCIÓN 2</small><b>¿Qué pasa si agrego aislación?</b><span>Comparar U, T° superficial y pérdida térmica.</span></button>
+  </div>
+
+  <div id="insulationControls" class="form-grid">
+    <div class="field"><label>Aislante propuesto</label><select id="insulation">
+<option value="0.0384">EPS 20 kg/m³ · λ 0,0384 · LOSCAT</option>
+<option value="0.042">Lana de vidrio ≥11 kg/m³ · λ 0,042 · LOSCAT</option>
+<option value="0.040">Lana mineral · λ 0,040 · orientativo / verificar producto</option>
+<option value="0.040">Lana de roca · λ 0,040 · orientativo / verificar producto</option>
+<option value="0.040">Celulosa insuflada · λ 0,040 · orientativo / verificar producto</option>
+<option value="0.025">Poliuretano expandido · λ 0,025 · orientativo / verificar producto</option>
+<option value="0.028">Poliuretano rígido · λ 0,028 · orientativo / verificar producto</option>
+<option value="0.040">Lana de oveja · λ 0,040 · orientativo / verificar producto</option>
+<option value="0.032">XPS · λ 0,032 · orientativo / verificar producto</option>
+<option value="0.045">Fibra de madera · λ 0,045 · orientativo / verificar producto</option>
+<option value="custom">Personalizado · ingresar λ manualmente</option>
+</select></div>
+    <div id="customInsulationFields" class="custom-insulation-fields hidden">
+      <div class="field">
+        <label>Nombre del aislante personalizado</label>
+        <input id="customInsulationName" type="text" value="EPS 30 kg/m³" placeholder="Ej.: EPS 30 kg/m³">
+      </div>
+      <div class="field">
+        <label>Conductividad térmica λ [W/m·K]</label>
+        <input id="customInsulationLambda" type="number" min="0.005" max="1" step="0.0001" value="0.0350">
+        <small>Ingresa el λ declarado en ficha técnica, ensayo o fuente normativa aplicable.</small>
+      </div>
+      <div class="field custom-source-field">
+        <label>Origen del dato (opcional)</label>
+        <input id="customInsulationSource" type="text" placeholder="Ej.: ficha fabricante / ensayo / LOSCAT">
+      </div>
+      <div class="custom-insulation-note">
+        <b>Dato personalizado</b>
+        <span>HIGROLAB calculará con el λ ingresado, pero no lo clasificará automáticamente como normativo.</span>
+      </div>
+    </div>
+    <div class="field"><label>Espesor de aislación: <b id="insLabel">50 mm</b></label><input class="range" id="insThickness" max="300" min="0" step="5" type="range" value="50"/><div class="split-labels"><span>0 mm</span><span>300 mm</span></div></div>
+  </div>
+
+  <div id="originalModeNote" class="original-mode-note hidden"><b>Muro original seleccionado.</b><span>No se agrega aislación. Los resultados siguientes corresponden únicamente a la solución que construiste en la sección 01.</span></div>
+
+  <div class="compare-cards" style="margin-top:16px">
+    <div class="compare-card"><h3>Muro actual</h3><div class="summary-grid three"><div class="stat"><small>U</small><strong id="uOld">—</strong></div><div class="stat"><small>T° superficie</small><strong id="tsiOld">—</strong></div><div class="stat"><small>Pérdida</small><strong id="lossOld">—</strong></div></div></div>
+    <div class="compare-card" id="improvedCompareCard"><h3>Muro con aislación propuesta</h3><div class="summary-grid three"><div class="stat"><small>U</small><strong id="uNew">—</strong></div><div class="stat"><small>T° superficie</small><strong id="tsiNew">—</strong></div><div class="stat"><small>Pérdida</small><strong id="lossNew">—</strong></div></div></div>
+  </div>
+
+  <div id="improvementPanel" class="interactive-panel" style="margin-top:14px"><div style="display:flex;justify-content:space-between;gap:12px;align-items:end"><div><small class="note">Reducción de transmitancia</small><strong id="improvement" style="display:block;font-size:1.6rem">—</strong></div><span class="status-pill" id="riskChange">—</span></div><div class="bar" style="margin-top:10px"><span id="improvementBar"></span></div></div>
+
+  <div class="condensation-lab" id="condensationLab">
+    <div class="section-head compact-head"><div><p class="kicker">Condensación superficial</p><h3>Distancia al punto de rocío</h3></div><span class="tool-tag new">Tiempo real</span></div>
+    <p class="note">La escala compara la temperatura de la superficie interior con el punto de rocío. Cuando los indicadores quedan muy próximos, HIGROLAB los separa visualmente para que ambos sigan siendo legibles.</p>
+    <div class="dew-summary-grid">
+      <div class="dew-card current"><small>Muro actual</small><strong id="marginOld">—</strong><span id="surfaceRhOld">—</span></div>
+      <div class="dew-card improved" id="dewImprovedCard"><small>Con aislación propuesta</small><strong id="marginNew">—</strong><span id="surfaceRhNew">—</span></div>
+      <div class="dew-card dew"><small>Punto de rocío interior</small><strong id="dewCompare">—</strong><span id="dewContext">—</span></div>
+    </div>
+    <div class="dew-gauge" aria-label="Escala de temperatura superficial respecto del punto de rocío">
+      <div class="dew-track"><div class="dew-zone-danger" id="dewDangerZone"></div><div class="dew-zone-warning" id="dewWarningZone"></div></div>
+      <div class="dew-marker dew-point" id="dewMarker"><i></i><b>Rocío</b><span id="dewMarkerValue">—</span></div>
+      <div class="dew-marker wall-current" id="oldMarker"><i></i><b>Actual</b><span id="oldMarkerValue">—</span></div>
+      <div class="dew-marker wall-new" id="newMarker"><i></i><b>Mejorado</b><span id="newMarkerValue">—</span></div>
+      <div class="dew-axis"><span id="gaugeMin">—</span><span>Temperatura superficial</span><span id="gaugeMax">—</span></div>
+    </div>
+    <div class="condensation-status" id="condensationStatus">—</div>
+  </div>
+
+  <div class="wall-improvement-visual">
+    <div class="visual-wall-card"><div class="visual-wall-title"><b>Muro actual</b><span id="wallCurrentLabel">—</span></div><div class="material-stack enhanced" id="stackCurrent"></div></div>
+    <div class="visual-arrow" id="wallCompareArrow">→</div>
+    <div class="visual-wall-card improved-wall" id="improvedWallCard"><div class="visual-wall-title"><b>Con aislación</b><span id="wallImprovedLabel">—</span></div><div class="material-stack enhanced" id="stackImproved"></div></div>
+  </div>
+
+  <div class="minimum-insulation">
+    <div class="minimum-head"><div><p class="kicker">Asistente de espesor</p><h3>¿Cuánta aislación necesito aproximadamente?</h3><p class="note">Elige qué quieres lograr y HIGROLAB estima el espesor mínimo del aislante seleccionado.</p></div></div>
+
+    <div class="minimum-goal-tabs">
+      <button id="goalDew" type="button" class="goal-btn active"><b>Alejarme del punto de rocío</b><span>Busca una T° superficial con margen de seguridad.</span></button>
+      <button id="goalZone" type="button" class="goal-btn"><b>Alcanzar la zona térmica seleccionada</b><span>Busca una U igual o menor al máximo de la zona.</span></button>
+    </div>
+
+    <div id="dewGoalControls" class="min-controls target-margin-controls">
+      <div class="field target-margin-field"><label for="targetMargin">Margen deseado sobre el punto de rocío: <b id="targetMarginLabel">+2,0 °C</b></label><input class="range" id="targetMargin" type="range" min="0.5" max="10" step="0.5" value="2"/><div class="split-labels"><span>+0,5 °C</span><span>+10 °C</span></div><small>Ejemplo: +2 °C significa que la superficie interior quedará 2 °C por encima del punto de rocío estimado.</small></div>
+      <div class="field target-margin-number"><label for="targetMarginN">Margen exacto</label><div class="unit-input"><input id="targetMarginN" type="number" min="0.5" max="10" step="0.5" value="2" inputmode="decimal"/><span>°C</span></div></div>
+    </div>
+
+    <div id="zoneGoalControls" class="zone-goal-controls hidden"><div class="zone-goal-summary"><small>OBJETIVO REGLAMENTARIO SELECCIONADO</small><strong id="zoneGoalText">Selecciona una zona térmica en la sección 04.</strong><span id="zoneGoalHint">HIGROLAB utilizará el U máximo de esa zona como objetivo.</span></div></div>
+
+    <button class="btn btn-dark minimum-action" id="findMinimum" type="button">Calcular espesor mínimo estimado</button>
+    <div class="minimum-result" id="minimumResult"><strong>—</strong><span>Elige un objetivo y presiona “Calcular espesor mínimo estimado”.</span></div>
+    <p class="minimum-footnote">Resultado orientativo bajo el modelo estacionario del simulador. Debe verificarse con la solución real, puentes térmicos y propiedades declaradas de los materiales.</p>
+  </div>
+</section>
+<section class="card full" id="normativa-muro">
+<div class="section-head"><div><p class="kicker">04 · Comparación reglamentaria opcional</p><h2>¿Cómo se comporta tu muro en su zona térmica?</h2></div><span class="calc-origin normative">OGUC art. 4.1.10 · vigente</span></div>
+<div class="thermal-zone-explorer">
+<div class="zone-map-card"><div class="zone-map-head"><div><b>Zonificación térmica de Chile</b><span>9 zonas A–I · selecciona una zona o usa Región → Comuna</span></div><small>MINVU · vigente desde nov. 2025</small></div>
+<svg id="chileThermalMap" viewBox="0 0 300 760" class="chile-thermal-map"></svg><div id="zoneMapLegend" class="zone-map-legend"></div>
+<p class="zone-map-note">Mapa esquemático. Algunas comunas cambian de zona por altitud, longitud u otra condición territorial; para memoria técnica debe confirmarse con la tabla/plano oficial MINVU.</p></div>
+<div class="zone-selector-card"><label class="norm-toggle"><input id="normEnabled" type="checkbox" checked><span>Comparar mi muro</span></label><div id="normControls">
+<div class="zone-location-grid">
+  <div class="field"><label>Región</label><select id="thermalRegion"><option value="">Selecciona región</option></select></div>
+  <div class="field"><label>Comuna</label><select id="thermalCommune" disabled><option value="">Selecciona comuna</option></select></div>
+</div>
+<div id="communeSelection" class="commune-selection"><small>Selecciona primero la región y luego la comuna. HIGROLAB consultará la tabla térmica oficial incorporada.</small></div>
+<div class="field"><label>Zona térmica seleccionada</label><select id="thermalZone"><option value="">Selecciona zona</option><option>A</option><option>B</option><option>C</option><option>D</option><option>E</option><option>F</option><option>G</option><option>H</option><option>I</option></select></div>
+<div id="zoneConditionBox" class="zone-condition-box hidden"></div></div>
+<div id="normResult" class="norm-result disabled"></div><div class="norm-scale"><span class="good">CUMPLE CON MARGEN</span><span class="near">CERCA DEL LÍMITE</span><span class="bad">NO CUMPLE U/RT</span></div>
+<p class="note">Evalúa únicamente U/Rt del muro frente al límite de la zona seleccionada; no constituye acreditación reglamentaria integral.</p></div></div></section>
+<section class="card full" id="perfil"><div class="section-head"><div><p class="kicker">05 · Perfil térmico</p><h2>Temperatura a través del elemento</h2></div><span class="note">Modelo 1D estacionario simplificado · temperaturas indicadas en cada punto</span></div><div class="chart-wrap"><svg aria-label="Perfil de temperatura a través del muro" class="chart-svg" id="profile" viewbox="0 0 900 400"></svg></div><div class="house-strip" style="margin-top:14px"><div class="house-part" style="--c:#3a93c5"><small>Punto de rocío interior</small><b id="dew">—</b></div><div class="house-part" style="--c:#75ad39"><small>Margen superficial</small><b id="dewMargin">—</b></div><div class="house-part" style="--c:#c29027"><small>Flujo térmico q</small><b id="q">—</b></div><div class="house-part" style="--c:#7d8990"><small>Espesor total</small><b id="totalThickness">—</b></div></div></section>
+<section class="card full wall-traceability">
+  <div class="section-head"><div><p class="kicker">06 · Trazabilidad técnica</p><h2>Qué representa cada resultado</h2></div></div>
+  <div class="trace-grid">
+    <div class="trace-item normative"><span class="trace-pill">MÉTODO TÉRMICO</span><b>R, Rt y U</b><p>Para capas continuas se usa R=e/λ y U=1/Rt con resistencias superficiales. En entramados se calculan límites inferior y superior de Rt, su promedio y el error relativo; si supera 20%, HIGROLAB advierte que se requiere el método detallado.</p></div>
+    <div class="trace-item physical"><span class="trace-pill">FÍSICO</span><b>Pérdida térmica</b><p>Q̇ = U · A · |Ti − Te|. Es una potencia instantánea en régimen estacionario; no equivale a consumo mensual.</p></div>
+    <div class="trace-item estimate"><span class="trace-pill">DATOS DE MATERIALES</span><b>λ de biblioteca</b><p>Los valores con etiqueta “orientativo” sirven para simulación. Para memoria técnica debe utilizarse el valor respaldado por producto, ensayo, listado oficial o fuente normativa aplicable.</p></div>
+    <div class="trace-item normative"><span class="trace-pill">COMPARACIÓN OGUC</span><b>U máxima / Rt mínima</b><p>La comparación opcional evalúa solo el parámetro térmico del muro para la zona seleccionada. No sustituye la acreditación reglamentaria completa.</p></div>
+  </div>
+</section>
+</div></main><footer class="wrap footer">HIGROLAB · Simulador educativo de transmitancia y temperatura superficial<div style="margin-top:8px;line-height:1.55">
+© 2026 · Derechos reservados a Gonzalo Campos V. · Constructor Civil · Evaluador CEV · Res. Ex. Acreditación 1336/2025<br>
+<a href="mailto:gonzaloacv@gmail.com">gonzaloacv@gmail.com</a>
+</div><div class="public-scope-note">HIGROLAB es una herramienta independiente de apoyo técnico. No corresponde a una plataforma oficial MINVU ni constituye por sí sola una certificación CEV.</div></footer>
+<script src="assets/comunas-chile.js"></script><script src="assets/thermal-zones-chile.js"></script><script defer="" src="assets/simulador-muro.js"></script><script defer src="assets/reportes.js"></script>
+<script src="assets/navigation.js"></script>
+<script src="assets/header-motion.js"></script>
+</body></html>

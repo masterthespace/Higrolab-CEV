@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>HIGROLAB · Pérdidas térmicas de vivienda</title>
+<link href="styles.css" rel="stylesheet"/>
+<meta content="strict-origin-when-cross-origin" name="referrer"/>
+<link rel="stylesheet" href="assets/higrolab-light-ui.css">
+<link rel="stylesheet" href="assets/higrolab-compact.css">
+<link rel="stylesheet" href="assets/higrolab-v882.css">
+<link rel="stylesheet" href="assets/higrolab-japandi.css">
+<link rel="stylesheet" href="assets/higrolab-petroleum-white.css">
+<!-- HIGROLAB V8.9.0 · PÉRDIDAS TÉRMICAS 2.0 -->
+<!-- HIGROLAB V8.9.7 · RUNTIME CORREGIDO -->
+<!-- HIGROLAB V8.9.11 · FINAL PÉRDIDAS TÉRMICAS -->
+<!-- HIGROLAB V8.9.12 PUBLICA -->
+<!-- HIGROLAB V8.9.13 · PUBLICA FINAL -->
+</head>
+<body class="hl-ui hl-envelope hl-compact-v881 hl-v882 hl-japandi hl-petroleum-white heatloss-v2">
+<header class="top">
+  <div class="wrap nav">
+    <a class="brand hl-brand" href="index.html"><span class="brand-icon"></span><span class="hl-brand-copy"><span>HIGRO<em>LAB</em></span><small>BUILDING SCIENCE</small></span></a>
+    <div class="nav-actions">
+      <button class="nav-back-btn" type="button" data-higrolab-back aria-label="Volver a la página anterior"><span aria-hidden="true">←</span> Atrás</button>
+      <nav class="navlinks">
+        <a href="index.html"><span class="hl-nav-dot hl-dot-home"></span>Inicio</a>
+        <a class="active" href="calculadoras.html"><span class="hl-nav-dot hl-dot-tools"></span>Herramientas</a>
+        <a href="zona-interactiva.html"><span class="hl-nav-dot hl-dot-zone"></span>Zona interactiva</a>
+      </nav>
+      <a class="hl-nav-solar" href="simulador-solar.html"><span class="hl-nav-sun">☀</span><span class="hl-nav-solar-label">Solar Studio</span></a>
+    </div>
+  </div>
+
+  <div class="wrap hero mini-hero">
+    <div class="eyebrow">Envolvente completa · diagnóstico rápido</div>
+    <h1>Pérdidas térmicas de la vivienda</h1>
+    <p>Define condiciones, geometría y valores U. HIGROLAB calcula cuántos kW se pierden en ese instante y muestra dónde conviene intervenir primero.</p>
+  </div>
+</header>
+
+<main class="wrap main">
+<div class="heatloss-v2-grid">
+
+<section class="card full hl2-step">
+  <div class="section-head">
+    <div><p class="kicker">01 · CONDICIONES</p><h2>¿Qué vivienda estás analizando?</h2></div>
+    <span class="calc-origin physical">ESTACIONARIO</span>
+  </div>
+
+  <div class="hl2-conditions">
+    <div class="hl2-temp-pair">
+      <div class="field hl2-temp"><label>Interior [°C]</label><input id="ti" type="number" step=".1" value="20"><small>Temperatura que quieres mantener.</small></div>
+      <div class="hl2-delta"><small>ΔT</small><strong id="deltaTOut">—</strong><span>°C</span></div>
+      <div class="field hl2-temp"><label>Exterior [°C]</label><input id="te" type="number" step=".1" value="5"><small>Condición exterior de cálculo.</small></div>
+    </div>
+
+    <div class="hl2-geometry-explain">
+      <b>Dimensiones interiores de referencia</b>
+      <span>Ingresa dimensiones medidas por la cara interior de la envolvente. En modo geométrico HIGROLAB supone plantas rectangulares iguales; puedes corregir manualmente las superficies cuando la vivienda sea irregular o tenga elementos adiabáticos.</span>
+    </div>
+    <div class="hl2-geometry-fields">
+      <div class="field"><label>Largo interior útil de planta [m]</label><input id="length" type="number" min="1" step=".1" value="8"><small>Dimensión interior de referencia de la planta.</small></div>
+      <div class="field"><label>Ancho interior útil de planta [m]</label><input id="width" type="number" min="1" step=".1" value="7"><small>Dimensión interior de referencia de la planta.</small></div>
+      <div class="field"><label>Altura libre interior por nivel [m]</label><input id="height" type="number" min="1.8" step=".1" value="2.5"><small>Altura libre interior piso–cielo usada para volumen y estimación geométrica.</small></div>
+      <div class="field"><label>Cantidad de niveles</label><input id="levels" type="number" min="1" max="4" step="1" value="1"><small>Niveles incluidos en el volumen y muros.</small></div>
+    </div>
+
+    <div class="hl2-geometry-live">
+      <div><small>Superficie útil de pisos</small><strong id="usefulAreaOut">—</strong><span>m² horizontales</span></div>
+      <div><small>Huella del primer nivel</small><strong id="footprintOut">—</strong><span>m² horizontales</span></div>
+      <div><small>Volumen interior</small><strong id="volumeOut">—</strong><span>m³</span></div>
+      <div><small>Superficie bruta de muros</small><strong id="grossWallOut">—</strong><span>m² verticales</span></div>
+    </div>
+    <div class="hl2-geometry-why">
+      <b>¿Por qué los m² de piso y de muro no son iguales?</b>
+      <span>Porque miden planos distintos. La huella es <b>largo × ancho</b>; los muros se estiman como <b>perímetro interior × altura libre × niveles</b>. En la sección 02 se descuentan ventanas y puertas. Si hay medianeros/elementos adiabáticos o geometría irregular, usa la edición manual de muro bruto.</span>
+    </div>
+  </div>
+
+  <div class="callout norm-soft"><b>Qué calcula:</b> una pérdida térmica instantánea. Para transmisión se usa <b>Φ = U · A · ΔT</b>. No es demanda anual CEV ni dimensionamiento definitivo de calefacción.</div>
+</section>
+
+<section class="card full hl2-step hl2-envelope-section">
+  <div class="section-head">
+    <div>
+      <p class="kicker">02 · ENVOLVENTE</p>
+      <h2>Describe los elementos que separan interior y exterior</h2>
+      <p class="hl2-section-explain">El módulo madre usa <b>Área × U × ΔT</b>. Puedes escribir área y U manualmente o abrir los calculadores auxiliares de ventanas, puertas, techumbre y piso.</p>
+    </div>
+    <span class="note">Cada fila recalcula al instante</span>
+  </div>
+
+  <div class="hl2-table-wrap">
+    <div class="hl2-table-head">
+      <span>Elemento</span><span>Área / condición</span><span>Propiedad térmica</span><span>Potencia</span>
+    </div>
+
+    <!-- MUROS -->
+    <div class="hl2-row hl2-wall">
+      <div class="hl2-element"><i>01</i><div><b>Muros exteriores</b><small>Todos los paños verticales exteriores de los niveles incluidos.</small></div></div>
+      <div class="hl2-area hl2-wall-area-box">
+        <small class="hl2-area-title">SUPERFICIES DE MURO</small>
+        <div class="hl2-wall-area-grid">
+          <div>
+            <small>Muro bruto considerado</small>
+            <strong id="wallGrossConsideredOut">— m²</strong>
+          </div>
+          <div>
+            <small>Vanos descontados</small>
+            <strong id="wallOpeningsOut">— m²</strong>
+          </div>
+          <div class="hl2-wall-net">
+            <small>Muro neto no adiabático</small>
+            <strong id="wallArea">— m²</strong>
+          </div>
+        </div>
+        <small id="wallGrossHelp">—</small>
+        <label class="hl2-check"><input id="wallGrossManual" type="checkbox"> Editar muro bruto manualmente</label>
+        <div id="wallGrossManualWrap" class="hl2-inline-unit hl2-hidden"><input id="wallGrossAreaInput" type="number" min="0" step=".01" value="0"><span>m²</span></div>
+        <small class="hl2-formula-help">Muro neto = muro bruto no adiabático − ventanas en muros − puertas exteriores.</small>
+      </div>
+      <div class="hl2-property">
+        <label for="wallU">U muro [W/m²K]</label>
+        <input id="wallU" type="number" min=".05" step=".01" value=".60">
+        <a href="simulador-muro.html">Calcular U en Simulador de muro ↗</a>
+      </div>
+      <div class="hl2-loss"><strong id="wallLoss">—</strong><span>W</span></div>
+    </div>
+
+    <!-- WINDOWS -->
+    <div class="hl2-row hl2-window">
+      <div class="hl2-element"><i>02</i><div><b>Ventanas exteriores</b><small>Suma de ventanas en muros y, si existen, lucarnas o ventanas de techo.</small></div></div>
+      <div class="hl2-area">
+        <label>Superficie total ventanas [m²]</label>
+        <input id="windowArea" type="number" min="0" step=".01" value="12">
+        <small>Manual o calculada desde ancho × alto × cantidad.</small>
+        <label for="roofWindowArea" class="hl2-subfield-label">De ese total, ventanas/lucarnas en techumbre [m²]</label>
+        <input id="roofWindowArea" type="number" min="0" step=".01" value="0">
+        <small id="windowAreaSplitHelp">El resto se descuenta de los muros. Si no existen ventanas de techo, deja 0.</small>
+      </div>
+      <div class="hl2-property">
+        <label>U complejo ventana [W/m²K]</label>
+        <input id="windowU" type="number" min=".1" step=".01" value="2.80">
+        <small id="windowSource">Ingreso manual. Puedes calcularlo con valores CEV abajo.</small>
+      </div>
+      <div class="hl2-loss"><strong id="windowLoss">—</strong><span>W</span></div>
+    </div>
+    <details class="hl2-mini-builder builder-window">
+  <summary><span><b>Calculador de ventanas</b><small>Cada ventana puede tener marco, vidrio y dimensiones diferentes</small></span><i>+</i></summary>
+  <div class="hl2-builder-body">
+    <div class="hl2-source-chip">FUENTE OFICIAL · Manual CEV 2025 · valores por defecto de ventanas</div>
+    <p class="method-note">Agrega cada tipo de ventana de la vivienda. HIGROLAB calcula su superficie y U individual, luego obtiene un <b>U ponderado por área</b> para el módulo madre.</p>
+
+    <div class="hl2-dim-toolbar">
+      <b>Ventanas de la vivienda</b>
+      <label>Unidad <select id="winUnit"><option value="cm" selected>cm</option><option value="m">m</option></select></label>
+      <button id="addWindowRow" type="button">+ Agregar ventana</button>
+    </div>
+    <div class="hl2-window-head">
+      <span>Nombre</span><span>Ancho</span><span>Alto</span><span>Cant.</span><span>Marco</span><span>Vidrio</span><span>U</span><span>m²</span><span></span>
+    </div>
+    <div id="windowDimensionRows" class="hl2-window-rows"></div>
+
+    <div class="hl2-builder-footer">
+      <div><small>Superficie total</small><strong id="winCalcArea">— m²</strong></div>
+      <div><small>U ponderado</small><strong id="winCalcU">— W/m²K</strong></div>
+      <button id="applyWindows" class="hl2-apply" type="button">Aplicar al módulo madre</button>
+    </div>
+    <p class="method-note">Los valores de marco, fracción vidriada y vidrio son valores por defecto del Manual CEV. Si dispones del U certificado/declarado del producto completo, puedes mantener el ingreso manual en la fila madre.</p>
+  </div>
+</details>
+
+    <!-- DOORS -->
+    <div class="hl2-row hl2-door">
+      <div class="hl2-element"><i>03</i><div><b>Puertas exteriores</b><small>La superficie corresponde a la suma de puertas que separan la vivienda del exterior.</small></div></div>
+      <div class="hl2-area">
+        <label>Superficie total puertas [m²]</label>
+        <input id="doorArea" type="number" min="0" step=".01" value="4">
+        <small>Incluye puertas exteriores de todos los niveles seleccionados.</small>
+      </div>
+      <div class="hl2-property">
+        <label>U complejo puerta [W/m²K]</label>
+        <input id="doorU" type="number" min=".1" step=".01" value="2.20">
+        <small id="doorSource">Ingreso manual. Puedes usar soluciones por defecto CEV abajo.</small>
+      </div>
+      <div class="hl2-loss"><strong id="doorLoss">—</strong><span>W</span></div>
+    </div>
+    <details class="hl2-mini-builder builder-door">
+  <summary><span><b>Calculador de puertas</b><small>Cada puerta puede usar una solución térmica diferente</small></span><i>+</i></summary>
+  <div class="hl2-builder-body">
+    <div class="hl2-source-chip source-magenta">FUENTE OFICIAL · Manual CEV 2025 · soluciones de puertas por defecto</div>
+    <p class="method-note">Agrega las puertas exteriores. Cada fila calcula su propio U y superficie; el resultado final es un U ponderado por área.</p>
+
+    <div class="hl2-dim-toolbar">
+      <b>Puertas exteriores</b>
+      <label>Unidad <select id="doorUnit"><option value="cm" selected>cm</option><option value="m">m</option></select></label>
+      <button id="addDoorRow" type="button">+ Agregar puerta</button>
+    </div>
+    <div class="hl2-door-head">
+      <span>Nombre</span><span>Ancho</span><span>Alto</span><span>Cant.</span><span>Tipo / material</span><span>U</span><span>m²</span><span></span>
+    </div>
+    <div id="doorDimensionRows" class="hl2-door-rows"></div>
+
+    <div class="hl2-builder-footer">
+      <div><small>Superficie total</small><strong id="doorCalcArea">— m²</strong></div>
+      <div><small>U ponderado</small><strong id="doorCalcU">— W/m²K</strong></div>
+      <button id="applyDoors" class="hl2-apply magenta" type="button">Aplicar al módulo madre</button>
+    </div>
+    <p class="method-note">Si una puerta no corresponde a los valores por defecto, usa “U personalizado” en esa fila e ingresa el valor del fabricante o respaldo técnico.</p>
+  </div>
+</details>
+
+    <!-- ROOF -->
+    <div class="hl2-row hl2-roof">
+      <div class="hl2-element"><i>04</i><div><b>Techumbre / cielo térmico</b><small>Superficie interior opaca que limita el recinto acondicionado; en modo automático se descuenta la superficie de lucarnas declarada.</small></div></div>
+      <div class="hl2-area">
+        <label class="hl2-check"><input id="roofManual" type="checkbox"> Área opaca manual</label>
+        <div class="hl2-inline-unit"><input id="roofArea" type="number" min="0" step=".01" value="56" readonly><span>m²</span></div>
+        <small id="roofModeHelp">Área automática = huella</small>
+      </div>
+      <div class="hl2-property">
+        <label for="roofU">U techumbre [W/m²K]</label>
+        <input id="roofU" type="number" min=".05" step=".01" value=".45">
+        <small>Manual o calculada desde capas.</small>
+      </div>
+      <div class="hl2-loss"><strong id="roofLoss">—</strong><span>W</span></div>
+    </div>
+    <details class="hl2-mini-builder builder-roof">
+      <summary><span><b>Constructor de techumbre por capas</b><small>Yeso cartón · barreras · aislación · OSB · membrana · cubierta</small></span><i>+</i></summary>
+      <div class="hl2-builder-body">
+        <div class="hl2-source-chip source-yellow">BIBLIOTECA DE APOYO · MINVU / LOSCAT / NCh853 · verificar edición y respaldo vigente</div>
+        <div class="hl2-layer-toolbar">
+          <div>
+            <b>Capas desde interior → exterior · biblioteca ampliada de materiales</b>
+            <small>R = e/λ · superficies: Rsi 0,10 y Rse 0,04 m²K/W</small>
+          </div>
+          <button id="addRoofLayer" type="button">+ Agregar capa</button>
+        </div>
+        <div class="hl2-layer-head"><span>Material</span><span>Espesor mm</span><span>λ W/mK</span><span>R m²K/W</span><span></span></div>
+        <div id="roofLayers" class="hl2-layer-rows"></div>
+        <div class="hl2-builder-summary">
+          <div><small>R capas</small><strong id="roofLayersR">—</strong></div>
+          <div><small>Rt con superficies</small><strong id="roofRt">—</strong></div>
+          <div class="accent-yellow"><small>U calculado</small><strong id="roofCalcU">— W/m²K</strong></div>
+          <button id="applyRoof" class="hl2-apply yellow" type="button">Aplicar U al módulo madre</button>
+        </div>
+        <p class="method-note">Los aislantes con ficha LOSCAT usan su λ vigente. Yeso cartón, OSB y pino usan valores de memorias de cálculo publicadas por MINVU que referencian NCh853. Barreras y membranas no reciben crédito térmico automático. Este constructor homogéneo no reemplaza un cálculo NCh853 de una techumbre heterogénea con cerchas o puentes estructurales.</p>
+      </div>
+    </details>
+
+    <!-- FLOOR -->
+    <div class="hl2-row hl2-floor">
+      <div class="hl2-element"><i>05</i><div><b>Piso expuesto</b><small>Por defecto usa la huella del primer nivel; puede modificarse manualmente.</small></div></div>
+      <div class="hl2-area">
+        <label class="hl2-check"><input id="floorManual" type="checkbox"> Área manual</label>
+        <div class="hl2-inline-unit"><input id="floorAreaInput" type="number" min="0" step=".01" value="56" readonly><span>m²</span></div>
+        <small id="floorAreaHelp">Área automática = largo × ancho.</small>
+        <select id="floorType">
+          <option value="exterior">Piso ventilado / exterior</option>
+          <option value="ground">Contacto con terreno · U equivalente NCh3117</option>
+          <option value="adiabatic">Sobre recinto acondicionado</option>
+        </select>
+      </div>
+      <div class="hl2-property" id="floorUWrap">
+        <div id="floorVentilatedFields">
+          <label id="floorULabel" for="floorU">U piso ventilado [W/m²K]</label>
+          <input id="floorU" type="number" min=".01" step=".01" value=".60">
+          <small id="floorMethodNote">Piso ventilado: Φ = U · A · ΔT.</small>
+        </div>
+        <div id="floorGroundFields" class="hl2-hidden">
+          <label for="floorLs">Ls piso-terreno [W/m·K]</label>
+          <input id="floorLs" type="number" min="0" step=".01" value="0">
+          <label class="hl2-check"><input id="groundPerimeterManual" type="checkbox"> Editar perímetro en contacto</label>
+          <div class="hl2-inline-unit"><input id="groundPerimeter" type="number" min="0" step=".01" value="0" readonly><span>m</span></div>
+          <small id="groundMethodNote">Piso contra terreno: Φ = Ls · P · ΔT. Ls debe provenir del procedimiento NCh3117/CEV.</small><div id="floorLsStatus" class="hl2-ls-status hl2-hidden"></div>
+        </div>
+      </div>
+      <div class="hl2-loss"><strong id="floorLoss">—</strong><span>W</span></div>
+    </div>
+    <details class="hl2-mini-builder builder-floor">
+  <summary><span><b>Constructor de piso / radier aislado</b><small>Piso ventilado o análisis 1D de radier sobre terreno</small></span><i>+</i></summary>
+  <div class="hl2-builder-body">
+    <div class="hl2-source-chip source-lime">NCh853 / LOSCAT · NCh3117 PARA CONTACTO CON TERRENO</div>
+
+    <div class="hl2-floor-builder-mode">
+      <label><input type="radio" name="floorBuilderMode" value="ventilated" checked> Piso ventilado</label>
+      <label><input type="radio" name="floorBuilderMode" value="ground"> Radier aislado sobre terreno</label>
+    </div>
+
+    <div id="floorBuilderNotice" class="hl2-ground-warning">
+      <b>Piso ventilado:</b> el U puede obtenerse por capas homogéneas con NCh853.
+    </div>
+
+    <div class="hl2-layer-toolbar">
+      <div><b id="floorLayerTitle">Capas del piso ventilado</b><small>Orden desde interior → exterior / terreno</small></div>
+      <div class="hl2-layer-actions">
+        <button id="loadSlabPreset" type="button">Preset radier aislado</button>
+        <button id="addFloorLayer" type="button">+ Agregar capa</button>
+      </div>
+    </div>
+    <div class="hl2-layer-head"><span>Material</span><span>Espesor mm</span><span>λ W/mK</span><span>R m²K/W</span><span></span></div>
+    <div id="floorLayers" class="hl2-layer-rows"></div>
+
+    <div class="hl2-builder-summary">
+      <div><small>R capas</small><strong id="floorLayersR">—</strong></div>
+      <div><small>Rt 1D</small><strong id="floorRt">—</strong></div>
+      <div class="accent-lime"><small id="floorUCalcLabel">U calculado</small><strong id="floorCalcU">— W/m²K</strong></div>
+      <button id="applyFloor" class="hl2-apply lime" type="button">Aplicar al módulo madre</button>
+    </div>
+
+    <div id="groundApplyOptions" class="hl2-ground-apply hl2-hidden">
+      <p><b>No se aplica automáticamente al módulo madre.</b> Para piso en contacto con terreno, el Manual CEV utiliza el perímetro y una pérdida lineal <b>Ls</b> calculada con base en NCh3117. El valor 1D de las capas queda solo como lectura didáctica del efecto de la aislación.</p>
+    </div>
+  </div>
+</details>
+
+    <!-- AIR -->
+    <div class="hl2-row hl2-air">
+      <div class="hl2-element">
+        <i>06</i>
+        <div><b>Renovación de aire</b><small>Ventilación e infiltración se tratan por separado y luego se incorporan al balance térmico.</small></div>
+      </div>
+      <div class="hl2-area">
+        <label for="airMode">Método</label>
+        <select id="airMode">
+          <option value="known">Conozco RAH / ACH total representativo</option>
+          <option value="cevMin">Fmin Manual CEV + infiltración</option>
+        </select>
+        <small>Elige si conoces la renovación global o si quieres usar el flujo higiénico mínimo del Manual CEV como referencia energética.</small>
+      </div>
+      <div class="hl2-property hl2-air-summary">
+        <small>Renovación usada en el balance</small>
+        <strong id="airAchSummary">— ACH</strong>
+        <span id="airFlowSummary">— m³/h</span>
+      </div>
+      <div class="hl2-loss">
+        <strong id="airLoss">—</strong><span>W</span>
+        <small id="airLossExplain">Pérdida sensible por renovación de aire</small>
+      </div>
+    </div>
+
+    <div class="hl2-air-config-panel">
+      <div id="airKnownFields" class="hl2-air-mode-panel">
+        <div class="field">
+          <label for="ach">RAH / ACH total representativo [1/h]</label>
+          <input id="ach" type="number" min="0" step=".05" value=".50">
+          <small><b>No ingreses directamente n50/ACH50 de un ensayo a 50 Pa.</b> Este campo debe representar una renovación de aire aplicable al balance térmico en condiciones de uso.</small>
+        </div>
+        <div class="hl2-air-reference-note">
+          <b>Trazabilidad</b>
+          <span>La CEV permite caracterizar infiltraciones mediante sus procedimientos por defecto o mediante ensayos respaldados. HIGROLAB no convierte automáticamente un resultado n50 a ACH natural.</span>
+        </div>
+      </div>
+
+      <div id="airCevFields" class="hl2-air-mode-panel hl2-hidden">
+        <div class="hl2-air-inputs-final">
+          <div class="field">
+            <label for="bedrooms">Dormitorios</label>
+            <input id="bedrooms" type="number" min="0" step="1" value="3">
+            <small>Manual CEV: personas consideradas = dormitorios + 1.</small>
+          </div>
+          <div class="field">
+            <label for="infiltrationAch">Infiltración adicional representativa [ACH]</label>
+            <input id="infiltrationAch" type="number" min="0" step=".05" value="0">
+            <small>Déjalo en 0 si no tienes un valor respaldado. <b>No corresponde a n50/ACH50 medido a 50 Pa.</b></small>
+          </div>
+        </div>
+
+        <div class="hl2-air-cev-results">
+          <div>
+            <small>Fmin higiénico · Manual CEV</small>
+            <strong id="cevVentAchOut">— ACH</strong>
+            <span id="cevVentFlowOut">— m³/h</span>
+          </div>
+          <div>
+            <small>Infiltración adicional ingresada</small>
+            <strong id="cevInfiltrationOut">— ACH</strong>
+            <span id="cevInfiltrationFlowOut">— m³/h</span>
+          </div>
+          <div class="hl2-air-total">
+            <small>Total simplificado usado por HIGROLAB</small>
+            <strong id="cevTotalAchOut">— ACH</strong>
+            <span id="cevTotalFlowOut">— m³/h</span>
+          </div>
+        </div>
+
+        <div class="hl2-air-method-note">
+          <b>Importante</b>
+          <span>Fmin proviene del Manual CEV 2025 y se usa aquí como referencia energética. <b>No verifica por sí solo el cumplimiento de ventilación de la OGUC vigente</b>, cuya acreditación remite a NCh3308/NCh3309 según corresponda. La suma Fmin + infiltración es una aproximación estacionaria HIGROLAB.</span>
+        </div>
+        <small id="cevVentHelp">Fmin se calcula con superficie útil, volumen y número de personas.</small>
+      </div>
+
+      <div class="hl2-air-formula-strip"><small id="airFormula">—</small></div>
+    </div>
+  </div>
+
+  <details class="hl2-details">
+    <summary>Opciones avanzadas de precisión</summary>
+    <div class="hl2-bridge-intro">
+      <b>Puentes térmicos lineales adicionales</b>
+      <span>Ingreso genérico mediante ψ·L. No reemplaza la metodología CEV P01–P05. No incluyas puentes constructivos ya incorporados en el U de la solución ni el perímetro de un piso contra terreno calculado mediante Ls/NCh3117.</span>
+    </div>
+    <label class="hl2-toggle"><input id="bridgeEnabled" type="checkbox"><span>Considerar puentes térmicos</span></label>
+    <div id="bridgePanel" class="hl2-advanced-grid hl2-hidden">
+      <div class="hl2-bridge-builder">
+        <div class="field">
+          <label>Método de ingreso</label>
+          <select id="bridgeMode"><option value="assistant">Asistente: longitud × ψ medio</option><option value="direct">Tengo ΣψL calculado</option></select>
+        </div>
+        <div id="bridgeAssistant" class="hl2-bridge-fields">
+          <div class="field"><label>Longitud total aproximada L [m]</label><input id="bridgeLength" type="number" min="0" step=".1" value="0"><small>Suma de los encuentros lineales que quieres considerar.</small></div>
+          <div class="field"><label>ψ medio [W/m·K]</label><input id="bridgePsi" type="number" min="0" step=".01" value=".10"><small>Usa un valor proveniente de cálculo, catálogo o fuente técnica.</small></div>
+        </div>
+        <div id="bridgeDirect" class="field hl2-hidden"><label>ΣψL total [W/K]</label><input id="bridgeH" type="number" min="0" step=".1" value="0"><small>Ingresa directamente ψ₁L₁ + ψ₂L₂ + …</small></div>
+      </div>
+      <div class="hl2-advanced-result">
+        <small>Coeficiente lineal total</small><strong id="bridgeHOut">0,00 W/K</strong><span id="bridgeCalcText">0,0 m × 0,10 W/m·K</span><hr>
+        <small>Pérdida adicional</small><strong id="bridgeLoss">0 W</strong><span id="bridgeStatus">No considerados</span>
+      </div>
+    </div>
+  </details>
+</section>
+
+<section class="card full hl2-result-card">
+  <div class="section-head">
+    <div><p class="kicker">03 · RESULTADO</p><h2>¿Cuánto calor pierde la vivienda?</h2></div>
+    <span class="tool-tag new">LECTURA EN VIVO</span>
+  </div>
+
+  <div id="thermalDirectionNotice" class="hl2-direction-notice"></div>
+
+  <div class="hl2-result-layout">
+    <div class="hl2-total">
+      <small id="totalThermalLabel">PÉRDIDA TÉRMICA TOTAL</small>
+      <strong id="kw">—</strong><span>kW</span>
+      <p id="resultSentence">—</p>
+      <div class="hl2-total-meta">
+        <div><small>Potencia</small><b id="total">— W</b></div>
+        <div><small>Por superficie útil</small><b id="specific">— W/m²</b></div>
+        <div><small>Transmisión</small><b id="trans">— W</b></div>
+        <div><small>Aire + puentes</small><b id="otherLoss">— W</b></div>
+      </div>
+    </div>
+
+    <div class="heat-ranking hl2-ranking">
+      <div class="ranking-head"><b id="rankingQuestion">¿Dónde se transfiere más calor?</b><span>Ordenado automáticamente</span></div>
+      <div id="lossRanking"></div>
+      <div id="dominantAdvice" class="dominant-advice">—</div>
+    </div>
+  </div>
+
+  <div class="hl2-heatmap" id="houseHeatmap">
+    <div class="hl2-hm-item" data-part="walls"><span>MUROS</span><b id="hmWalls">—</b></div>
+    <div class="hl2-hm-item" data-part="windows"><span>VENTANAS</span><b id="hmWindows">—</b></div>
+    <div class="hl2-hm-item" data-part="roof"><span>TECHUMBRE</span><b id="hmRoof">—</b></div>
+    <div class="hl2-hm-item" data-part="floor"><span>PISO</span><b id="hmFloor">—</b></div>
+    <div class="hl2-hm-item" data-part="air"><span>AIRE</span><b id="hmAir">—</b></div>
+    <div class="hl2-hm-item" data-part="doors"><span>PUERTAS</span><b id="hmDoors">—</b></div>
+    <div class="hl2-hm-item" data-part="bridges"><span>PUENTES</span><b id="hmBridges">—</b></div>
+  </div>
+
+  <details class="hl2-energy-sim">
+    <summary><span><b>Simular horario, kWh y costo</b><small>Prueba uno o varios períodos con temperaturas diferentes.</small></span><i>+</i></summary>
+    <div class="hl2-energy-body">
+      <div class="hl2-energy-intro">
+        <b>Del kW instantáneo a energía acumulada</b>
+        <span>HIGROLAB conserva las características térmicas de la vivienda y recalcula la potencia para cada período según su ΔT.</span>
+      </div>
+
+      <div class="hl2-period-toolbar">
+        <b>Períodos</b>
+        <button id="addEnergyPeriod" type="button">+ Agregar período</button>
+      </div>
+      <div class="hl2-period-head"><span>Desde</span><span>Hasta</span><span>Interior °C</span><span>Exterior °C</span><span>Horas</span><span>Pérdida</span><span></span></div>
+      <div id="energyPeriods" class="hl2-period-rows"></div>
+
+      <div class="hl2-energy-summary">
+        <div class="energy-main"><small>Pérdida acumulada · calefacción</small><strong id="energyTotalKwh">—</strong><span>kWh térmicos</span></div>
+        <div class="energy-cooling"><small>Ganancia hacia interior · enfriamiento</small><strong id="energyCoolingKwh">—</strong><span>kWh térmicos</span></div>
+        <div><small>Horas simuladas</small><strong id="energyTotalHours">— h</strong></div>
+        <div><small>Potencia promedio absoluta</small><strong id="energyAverageKw">— kW</strong></div>
+      </div>
+      <div id="energyDirectionNote" class="hl2-energy-direction-note"></div>
+
+      <div class="hl2-equivalence-grid">
+        <article>
+          <span class="eq-icon">⚡</span><b>Estufa eléctrica</b>
+          <label>Potencia [kW] <input id="electricHeaterKw" type="number" min=".1" step=".1" value="2.0"></label>
+          <strong id="electricHours">— h</strong>
+          <small>Tiempo equivalente entregando la misma cantidad de calor.</small>
+        </article>
+        <article>
+          <span class="eq-icon">↻</span><b>Aire acondicionado / bomba de calor</b>
+          <label>Potencia térmica [kW] <input id="heatPumpKw" type="number" min=".1" step=".1" value="3.5"></label>
+          <label>COP <input id="heatPumpCop" type="number" min="1" step=".1" value="3.2"></label>
+          <strong id="heatPumpHours">— h</strong>
+          <small id="heatPumpElectricity">— kWh eléctricos equivalentes</small>
+        </article>
+        <article>
+          <span class="eq-icon">🔥</span><b>Estufa a parafina</b>
+          <label>Energía combustible [kWh/L] <input id="keroseneKwhL" type="number" min="1" step=".1" value="10.0"></label>
+          <label>Rendimiento [%] <input id="keroseneEff" type="number" min="1" max="100" step="1" value="85"></label>
+          <label>Consumo estufa [L/h] <input id="keroseneLph" type="number" min=".01" step=".01" value=".25"></label>
+          <strong id="keroseneHours">— h</strong>
+          <small id="keroseneLiters">— L equivalentes</small>
+        </article>
+      </div>
+
+      <div class="hl2-cost-grid">
+        <div>
+          <label>Tarifa eléctrica [$/kWh]</label>
+          <input id="electricPrice" type="number" min="0" step="1" value="0">
+          <small>Ingresa el valor real de tu boleta para estimar costo.</small>
+        </div>
+        <div>
+          <label>Precio parafina [$/L]</label>
+          <input id="kerosenePrice" type="number" min="0" step="1" value="0">
+          <small>Ingresa el precio local por litro.</small>
+        </div>
+        <div class="hl2-cost-result"><small>Compensar con estufa eléctrica</small><strong id="electricCost">Ingresa tarifa</strong></div>
+        <div class="hl2-cost-result"><small>Compensar con bomba de calor</small><strong id="heatPumpCost">Ingresa tarifa</strong></div>
+        <div class="hl2-cost-result"><small>Compensar con parafina</small><strong id="keroseneCost">Ingresa precio</strong></div>
+      </div>
+
+      <p class="method-note">Estas equivalencias comparan energía térmica. No representan ciclos reales de termostato, pérdidas del equipo, ventilación adicional ni comportamiento horario dinámico de la vivienda. Los precios son ingresados por el usuario en pesos chilenos.</p>
+    </div>
+  </details>
+</section>
+
+<section class="card full hl2-improve">
+  <details id="improveDetails">
+    <summary><span><b>04 · Simular mejoras</b><small>Compara rápidamente qué cambio reduce más W.</small></span><i>+</i></summary>
+    <div class="hl2-improve-intro">
+      <b>¿Qué pasaría si mejoro un elemento?</b>
+      <span>Selecciona un escenario. HIGROLAB cambia solo ese parámetro y compara cuántos watts podrías reducir en estas mismas condiciones.</span>
+    </div>
+    <div class="improvement-options">
+      <label>
+        <span>Muros</span>
+        <select id="improveWallPreset">
+          <option value=".50">Mejora básica · U 0,50</option>
+          <option value=".40" selected>Mejora intermedia · U 0,40</option>
+          <option value=".30">Mejora alta · U 0,30</option>
+          <option value=".20">Muy alta aislación · U 0,20</option>
+          <option value="custom">Personalizado</option>
+        </select>
+        <div class="hl2-target-line"><small>U objetivo</small><input id="improveWallU" type="number" min=".05" step=".05" value=".40"><b>W/m²K</b></div>
+        <small>Menor U = menor transmisión de calor.</small>
+      </label>
+      <label>
+        <span>Ventanas</span>
+        <select id="improveWindowPreset">
+          <option value="2.4">DVH PVC / madera · U 2,4</option>
+          <option value="1.8" selected>Mejora intermedia · U 1,8</option>
+          <option value="1.4">Alta prestación · U 1,4</option>
+          <option value="1.0">Muy alta prestación · U 1,0</option>
+          <option value="custom">Personalizado</option>
+        </select>
+        <div class="hl2-target-line"><small>U objetivo</small><input id="improveWindowU" type="number" min=".3" step=".1" value="1.8"><b>W/m²K</b></div>
+      </label>
+      <label>
+        <span>Techumbre</span>
+        <select id="improveRoofPreset">
+          <option value=".40">Mejora básica · U 0,40</option>
+          <option value=".30" selected>Mejora intermedia · U 0,30</option>
+          <option value=".22">Mejora alta · U 0,22</option>
+          <option value=".15">Muy alta aislación · U 0,15</option>
+          <option value="custom">Personalizado</option>
+        </select>
+        <div class="hl2-target-line"><small>U objetivo</small><input id="improveRoofU" type="number" min=".05" step=".05" value=".30"><b>W/m²K</b></div>
+      </label>
+      <label>
+        <span id="improveAirTitle">Infiltración / aire</span>
+        <select id="improveAchPreset">
+          <option value=".20">0,20 ACH</option>
+          <option value=".10">0,10 ACH</option>
+          <option value=".05">0,05 ACH</option>
+          <option value="0" selected>0,00 ACH</option>
+          <option value="custom">Personalizado</option>
+        </select>
+        <div class="hl2-target-line"><small id="improveAirTargetLabel">Infiltración objetivo</small><input id="improveAch" type="number" min="0" step=".05" value="0"><b>1/h</b></div>
+        <small id="improveAirNote">En modo CEV se reduce sólo la infiltración; Fmin se mantiene.</small>
+      </label>
+    </div>
+    <p class="hl2-preset-note">Los escenarios son comparativos/orientativos. El valor real debe definirse según la solución constructiva o producto seleccionado.</p>
+    <div id="improvementRanking" class="improvement-ranking"></div><div id="improvementApplied" class="hl2-improvement-applied hl2-hidden"></div>
+    <p class="method-note">Cada escenario modifica solo un parámetro a la vez y muestra el ahorro instantáneo estimado.</p>
+  </details>
+</section>
+
+<section class="card full hl2-scope">
+  <details>
+    <summary><span><b>Alcance técnico y trazabilidad</b><small>Qué es físico, qué depende de tus datos y qué no está incluido.</small></span><i>+</i></summary>
+    <div class="trace-grid">
+      <div class="trace-item normative"><span class="trace-pill">BASE FÍSICA</span><b>Transmisión</b><p>Muros, ventanas, puertas, techumbre y piso expuesto usan U·A·ΔT. Los valores U deben representar el elemento completo.</p></div>
+      <div class="trace-item physical"><span class="trace-pill">FÍSICO</span><b>Recambio de aire</b><p>Se usa 0,33·ACH·V·ΔT como aproximación estacionaria del calor sensible. El modo Fmin usa la Ecuación 16 del Manual CEV 2025 como referencia energética; no reemplaza la verificación OGUC/NCh3308/NCh3309.</p></div>
+      <div class="trace-item estimate"><span class="trace-pill">OPCIONAL</span><b>Puentes térmicos</b><p>Si ingresas ΣψL, la pérdida adicional se calcula como ΣψL·ΔT. Si queda en cero, los puentes no están considerados.</p></div>
+      <div class="trace-item estimate"><span class="trace-pill">ALCANCE</span><b>No es CEV ni acreditación OGUC</b><p>No incorpora simulación anual CEV, orientación solar, ganancias internas, masa térmica ni todas las verificaciones reglamentarias del artículo 4.1.10 vigente.</p></div>
+    </div>
+  </details>
+</section>
+
+</div>
+</main>
+
+<footer class="wrap footer">HIGROLAB · Diagnóstico de pérdidas térmicas instantáneas
+<div style="margin-top:8px;line-height:1.55">© 2026 · Derechos reservados a Gonzalo Campos V. · Constructor Civil · Evaluador CEV · Res. Ex. Acreditación 1336/2025<br><a href="mailto:gonzaloacv@gmail.com">gonzaloacv@gmail.com</a></div>
+<div class="public-scope-note">HIGROLAB es una herramienta independiente de apoyo técnico. No corresponde a una plataforma oficial MINVU ni constituye por sí sola una certificación CEV.</div></footer>
+
+<script defer src="assets/perdidas-termicas.js"></script>
+<script defer src="assets/reportes.js"></script>
+<script src="assets/navigation.js"></script>
+<script src="assets/header-motion.js"></script>
+</body>
+</html>

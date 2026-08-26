@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>HIGROLAB · Ventilación y control de humedad</title>
+<link href="styles.css" rel="stylesheet"/>
+<meta content="strict-origin-when-cross-origin" name="referrer"/>
+<link rel="stylesheet" href="assets/higrolab-light-ui.css">
+<link rel="stylesheet" href="assets/higrolab-compact.css">
+<link rel="stylesheet" href="assets/higrolab-v882.css">
+<link rel="stylesheet" href="assets/higrolab-japandi.css">
+<link rel="stylesheet" href="assets/higrolab-petroleum-white.css">
+<!-- HIGROLAB V8.8.5 FINAL VIVID -->
+<!-- HIGROLAB V8.9.10 -->
+<!-- HIGROLAB V8.9.12 PUBLICA -->
+<!-- HIGROLAB V8.9.13 · PUBLICA FINAL -->
+</head>
+<body class="hl-ui hl-humidity hl-compact-v881 hl-v882 hl-japandi hl-petroleum-white">
+<header class="top">
+<div class="wrap nav">
+    <a class="brand hl-brand" href="index.html"><span class="brand-icon"></span><span class="hl-brand-copy"><span>HIGRO<em>LAB</em></span><small>BUILDING SCIENCE</small></span></a>
+    <div class="nav-actions"><button class="nav-back-btn" type="button" data-higrolab-back aria-label="Volver a la página anterior"><span aria-hidden="true">←</span> Atrás</button><nav class="navlinks"><a href="index.html"><span class="hl-nav-dot hl-dot-home"></span>Inicio</a><a class="active" href="calculadoras.html"><span class="hl-nav-dot hl-dot-tools"></span>Herramientas</a><a href="zona-interactiva.html"><span class="hl-nav-dot hl-dot-zone"></span>Zona interactiva</a></nav><a class="hl-nav-solar" href="simulador-solar.html"><span class="hl-nav-sun">☀</span><span class="hl-nav-solar-label">Solar Studio</span></a></div>
+  </div>
+  <div class="wrap hero mini-hero">
+    <div class="eyebrow">Ventilación · balance de vapor · humedad interior</div>
+    <h1>Calculadora de ventilación y control de humedad</h1>
+    <p>Visualiza cómo la vivienda genera humedad, cómo el aire exterior puede ayudar a evacuarla y cuánto cambia la HR interior cuando modificas el caudal de ventilación.</p>
+  </div>
+</header>
+<main class="wrap main ventilation-v73">
+<div class="vent-layout">
+
+<section class="card vent-config">
+  <div class="section-head"><div><p class="kicker">01 · La vivienda</p><h2>Define el recinto</h2></div></div>
+  <div class="segmented" id="volumeMode">
+    <button type="button" class="active" data-volume-mode="dims">Por dimensiones</button>
+    <button type="button" data-volume-mode="direct">Volumen directo</button>
+  </div>
+  <div id="dimsFields" class="form-grid three">
+    <div class="field"><label>Largo [m]</label><input id="roomL" type="number" min=".5" step=".1" value="8"></div>
+    <div class="field"><label>Ancho [m]</label><input id="roomW" type="number" min=".5" step=".1" value="7.5"></div>
+    <div class="field"><label>Altura [m]</label><input id="roomH" type="number" min="1.5" step=".1" value="2.4"></div>
+  </div>
+  <div id="directVolField" class="form-grid hidden">
+    <div class="field"><label>Volumen interior [m³]</label><input id="vol" type="number" min="1" step="1" value="144"></div>
+  </div>
+  <div class="volume-result"><span>Volumen usado en el cálculo</span><strong id="volOut">144,0</strong><em>m³</em></div>
+  <div class="norm-inputs">
+    <div class="field"><label>Superficie útil/piso de la vivienda [m²]</label><input id="floorArea" type="number" min="5" max="1000" step="1" value="60"><small>Requerido para Fmin del Manual CEV 2025.</small></div>
+    <div class="field"><label>Número de dormitorios</label><input id="bedrooms" type="number" min="0" max="20" step="1" value="3"><small>Para CEV: NP = dormitorios + 1.</small></div>
+  </div>
+
+  <div class="section-divider"></div>
+  <p class="kicker">Condiciones del aire</p>
+  <div class="form-grid">
+    <div class="field"><label>Temperatura interior [°C]</label><input id="ti" step=".1" type="number" value="20"></div>
+    <div class="field"><label>Temperatura exterior [°C]</label><input id="te" step=".1" type="number" value="8"></div>
+    <div class="field"><label>HR exterior [%]</label><input id="rhe" max="100" min="1" step="1" type="number" value="80"></div>
+    <div class="field"><label>Humedad relativa interior objetivo [%]</label><input id="target" max="95" min="20" step="1" type="number" value="60"><small>Es la HR que quieres alcanzar, no una temperatura.</small></div>
+    
+  </div>
+</section>
+
+<section class="card moisture-card">
+  <div class="section-head"><div><p class="kicker">02 · Fuentes de humedad</p><h2>¿De dónde viene el vapor?</h2></div></div>
+  <div class="segmented" id="moistureMode">
+    <button type="button" class="active" data-moist-mode="sources">Estimar por fuentes</button>
+    <button type="button" data-moist-mode="manual">Ingresar kg/día</button>
+  </div>
+
+  <div id="sourceFields">
+    <div class="source-grid rich-sources">
+      <div class="source-card">
+        <div class="source-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="7" r="3"/><path d="M6 20c.5-5 2.5-8 6-8s5.5 3 6 8"/></svg></div>
+        <div><b>Personas</b><small>respiración y actividad ligera</small></div>
+        <input id="people" type="number" min="0" max="20" step="1" value="3">
+      <div class="source-contribution"><span>Aporte estimado</span><b id="peopleContribution">+0,00 L/día</b></div></div>
+      <div class="source-card">
+        <div class="source-icon"><svg viewBox="0 0 24 24"><path d="M5 9h14M8 9V6a4 4 0 0 1 8 0v3M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 17h.01M12 17h.01M16 17h.01"/></svg></div>
+        <div><b>Duchas / día</b><small>vapor que queda en el recinto</small></div>
+        <input id="showers" type="number" min="0" max="20" step="1" value="3">
+      <div class="source-contribution"><span>Aporte estimado</span><b id="showersContribution">+0,00 L/día</b></div></div>
+      <div class="source-card">
+        <div class="source-icon"><svg viewBox="0 0 24 24"><path d="M5 19h14M7 16h10l-1-7H8zM9 5c0 1 1 1.5 1 2.5M13 4c0 1 1 1.5 1 3"/></svg></div>
+        <div><b>Cocina</b><small>preparación de alimentos</small></div>
+        <select id="cooking"><option value="0">Sin aporte</option><option value=".5">Bajo</option><option selected value="1.2">Medio</option><option value="2.5">Alto / cocina a gas</option></select>
+      <div class="source-contribution"><span>Aporte estimado</span><b id="cookingContribution">+0,00 L/día</b></div></div>
+      <div class="source-card source-emphasis">
+        <div class="source-icon"><svg viewBox="0 0 24 24"><path d="M5 5h14v14H5zM8 9c2-2 6-2 8 0M8 13c2 2 6 2 8 0"/></svg></div>
+        <div><b>Secar ropa al interior</b><small>cargas secadas dentro de la vivienda</small></div>
+        <input id="laundry" type="number" min="0" max="5" step=".5" value="0">
+      <div class="source-contribution"><span>Aporte estimado</span><b id="laundryContribution">+0,00 L/día</b></div></div>
+      <div class="source-card source-emphasis combustion-card">
+        <div class="source-icon"><svg viewBox="0 0 24 24"><path d="M12 3c3 4 5 7 5 11a5 5 0 0 1-10 0c0-3 2-6 5-11Z"/><path d="M10 16c1 1 3 1 4-1"/></svg></div>
+        <div><b>Estufa sin evacuación</b><small>gas o parafina · libera vapor al interior</small></div>
+        <select id="heaterType"><option value="none">No uso</option><option value="gas">Gas</option><option value="paraffin">Parafina</option></select>
+      <div class="source-contribution"><span>Aporte estimado</span><b id="heaterContribution">+0,00 L/día</b></div></div>
+      <div class="source-card">
+        <div class="source-icon"><svg viewBox="0 0 24 24"><path d="M5 8h14v9H5zM8 5h8M8 20h8"/><path d="M8 12h8"/></svg></div>
+        <div><b>Lavado de loza</b><small>aporte diario aproximado</small></div>
+        <select id="dishwashing"><option value="0">No / lavavajillas cerrado</option><option value=".25">Bajo</option><option selected value=".5">Medio</option><option value=".8">Alto</option></select>
+      <div class="source-contribution"><span>Aporte estimado</span><b id="dishContribution">+0,00 L/día</b></div></div>
+      <div class="source-card">
+        <div class="source-icon"><svg viewBox="0 0 24 24"><path d="M12 20v-8M12 14c-5 0-7-3-7-6 4 0 7 1 7 6ZM12 12c4 0 7-2 7-6-4 0-7 2-7 6Z"/></svg></div>
+        <div><b>Plantas interiores</b><small>macetas con vegetación</small></div>
+        <input id="plants" type="number" min="0" max="50" step="1" value="0">
+      <div class="source-contribution"><span>Aporte estimado</span><b id="plantsContribution">+0,00 L/día</b></div></div>
+      <div class="source-card">
+        <div class="source-icon"><svg viewBox="0 0 24 24"><circle cx="8" cy="8" r="2"/><circle cx="16" cy="8" r="2"/><circle cx="6" cy="13" r="2"/><circle cx="18" cy="13" r="2"/><path d="M12 12c-4 0-6 3-5 6 2 3 8 3 10 0 1-3-1-6-5-6Z"/></svg></div>
+        <div><b>Mascotas / animales</b><small>aporte orientativo editable</small></div>
+        <input id="pets" type="number" min="0" max="20" step="1" value="0">
+      <div class="source-contribution"><span>Aporte estimado</span><b id="petsContribution">+0,00 L/día</b></div></div>
+      <div class="source-card">
+        <div class="source-icon"><svg viewBox="0 0 24 24"><path d="M4 18h16M6 15h12M8 12h8M10 5v4M14 5v4"/></svg></div>
+        <div><b>Limpieza húmeda</b><small>trapear / superficies mojadas</small></div>
+        <select id="mopping"><option value="0">No</option><option value=".15">Ligera</option><option value=".4">Moderada</option></select>
+      <div class="source-contribution"><span>Aporte estimado</span><b id="moppingContribution">+0,00 L/día</b></div></div>
+    </div>
+    <div id="heaterDetails" class="heater-details hidden">
+      <div class="heater-warning"><b>Combustión sin evacuación exterior</b><span>Además de vapor de agua, estos equipos requieren ventilación segura. HIGROLAB aquí estima únicamente el aporte de humedad.</span></div>
+
+      <div class="form-grid">
+        <div class="field"><label>Horas de uso al día</label><input id="heaterHours" type="number" min="0" max="24" step=".5" value="5"></div>
+        <div class="field"><label>¿Cómo conoces el consumo?</label>
+          <select id="heaterConsumptionMode">
+            <option value="gh" selected>Lo sé en g/h</option>
+            <option value="kgh">Lo sé en kg/h</option>
+            <option value="lh">Lo sé en L/h</option>
+            <option value="unknown">No conozco el consumo</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="heaterKnownConsumption" class="form-grid">
+        <div class="field"><label id="heaterConsumptionLabel">Consumo informado [g/h]</label><input id="heaterConsumptionValue" type="number" min="0" max="5000" step="10" value="220"></div>
+      </div>
+
+      <div id="heaterUnknownConsumption" class="hidden">
+        <div class="form-grid">
+          <div class="field"><label>Potencia / consumo aproximado</label>
+            <select id="heaterPreset">
+              <option value="low">Bajo</option>
+              <option value="medium" selected>Medio</option>
+              <option value="high">Alto</option>
+            </select>
+          </div>
+        </div>
+        <p class="note">Este modo usa un consumo orientativo HIGROLAB según combustible y nivel seleccionado. Se muestra como estimación, no como dato del fabricante.</p>
+      </div>
+
+      <div class="heater-auto-result">
+        <div><span>Consumo convertido</span><strong id="heaterKgHour">—</strong><small>kg/h</small></div>
+        <div><span>Factor agua automático</span><strong id="heaterAutoFactor">—</strong><small>kg agua/kg combustible</small></div>
+        <div><span>Combustible diario</span><strong id="heaterFuelDay">—</strong><small>kg/día</small></div>
+        <div class="primary"><span>Aporte de humedad</span><strong id="heaterWaterDay">—</strong><small>L eq./día</small></div>
+      </div>
+
+      <details class="heater-advanced">
+        <summary>Opciones avanzadas</summary>
+        <div class="form-grid">
+          <div class="field"><label>Usar factor manual de agua</label>
+            <select id="heaterFactorMode"><option value="auto" selected>Automático</option><option value="manual">Manual</option></select>
+          </div>
+          <div class="field"><label>Factor manual [kg agua/kg combustible]</label><input id="heaterWaterFactor" type="number" min=".2" max="3" step=".01" value="1.60" disabled></div>
+          <div class="field"><label>Densidad gas licuado líquido [kg/L]</label><input id="heaterDensityGas" type="number" min=".3" max=".8" step=".01" value=".54"></div>
+          <div class="field"><label>Densidad parafina/kerosene [kg/L]</label><input id="heaterDensityParaffin" type="number" min=".6" max="1" step=".01" value=".80"></div>
+        </div>
+        <p class="note">Factores automáticos usados por HIGROLAB: gas licuado 1,60 kg agua/kg combustible; parafina/kerosene 1,25 kg agua/kg combustible. Las densidades solo se usan cuando ingresas consumo en L/h.</p>
+      </details>
+    </div>
+  </div>
+  <details class="source-assumptions">
+      <summary>Ajustar supuestos del estimador</summary>
+      <div class="form-grid">
+        <div class="field"><label>Presencia por persona [h/día]</label><input id="personHours" type="number" min="0" max="24" step=".5" value="12"></div>
+        <div class="field"><label>Vapor por persona [g/h]</label><input id="personRate" type="number" min="0" max="300" step="5" value="60"></div>
+        <div class="field"><label>Vapor por ducha que queda en el recinto [L]</label><input id="showerLiters" type="number" min="0" max="5" step=".01" value=".66"></div>
+        <div class="field"><label>Vapor por carga de ropa secada interior [L]</label><input id="laundryLiters" type="number" min="0" max="10" step=".1" value="1.8"></div>
+        <div class="field"><label>Planta interior [g/h por planta]</label><input id="plantRate" type="number" min="0" max="100" step="1" value="15"></div>
+        <div class="field"><label>Mascota / animal [g/h por animal]</label><input id="petRate" type="number" min="0" max="100" step="1" value="10"><small>Valor orientativo; varía mucho con especie y tamaño.</small></div>
+      </div>
+      <p class="note">Los valores iniciales son referencias educativas editables. Personas, duchas, plantas y secado de ropa se apoyan en rangos de ASHRAE; mascotas y combustión se mantienen editables porque su aporte real varía ampliamente.</p>
+    </details>
+  </div>
+
+  <div id="manualMoistField" class="form-grid hidden">
+    <div class="field"><label>Generación total de humedad [kg/día]</label><input id="moist" min="0" step=".1" type="number" value="6"></div>
+  </div>
+
+  <div class="moisture-total">
+    <div class="water-drop"><div id="waterFill" class="water-fill"></div><span id="waterL">—</span></div>
+    <div><span>Vapor liberado estimado</span><strong id="moistOut">—</strong><em>L eq. agua / día</em><small>No significa que todo permanezca simultáneamente en el aire.</small></div>
+  </div>
+</section>
+
+
+<section class="card full trace-card">
+  <div class="section-head"><div><p class="kicker">Trazabilidad del cálculo</p><h2>¿De dónde sale cada resultado?</h2></div></div>
+  <div class="trace-grid">
+    <div class="trace-item normative"><span class="trace-pill">NORMATIVO / CEV</span><b>Fmin y exigencia de ventilación</b><p>Fmin se calcula con la Ecuación 16 del Anexo D del Manual CEV 2025. La OGUC exige para uso residencial una tasa no menor a las NCh 3308 y NCh 3309, según corresponda.</p></div>
+    <div class="trace-item physical"><span class="trace-pill">FÍSICO</span><b>HR, humedad absoluta, punto de rocío y ACH</b><p>Relaciones psicrométricas y balance de masa. No constituyen por sí solas una certificación normativa.</p></div>
+    <div class="trace-item estimate"><span class="trace-pill">ESTIMACIÓN HIGROLAB</span><b>Caudal al abrir ventanas y efecto en minutos</b><p>Aproximación educativa: el caudal real depende de viento, presiones, orientación, geometría, obstáculos y estanqueidad.</p></div>
+  </div>
+  <p class="trace-current"><b>Referencia normativa vigente:</b> NCh3308:2024 y NCh3309:2022 fueron declaradas Normas Oficiales en 2025. Esta herramienta no reemplaza el Informe de acreditación exigido por la OGUC.</p>
+</section>
+
+<section class="card full airflow-card practical-vent-card">
+  <div class="section-head">
+    <div><p class="kicker">03 · Estrategia de ventilación</p><h2>¿Cómo vas a ventilar realmente?</h2><span class="calc-origin estimate">ESTIMACIÓN HIGROLAB</span></div>
+    <span id="strategyBadge" class="drying-badge">—</span>
+  </div>
+
+  <div class="segmented" id="ventInputMode">
+    <button type="button" class="active" data-vent-mode="practical">Modo práctico</button>
+    <button type="button" data-vent-mode="technical">Modo técnico · m³/h</button>
+  </div>
+
+  <div id="practicalVentPanel">
+    <div class="strategy-grid">
+      <button class="strategy-card" type="button" data-strategy="single">
+        <svg viewBox="0 0 48 48"><rect x="8" y="10" width="20" height="28" rx="2"/><path d="M28 24h10M34 18l6 6-6 6"/></svg>
+        <b>Una ventana</b><small>Ventilación unilateral</small>
+      </button>
+      <button class="strategy-card active" type="button" data-strategy="cross">
+        <svg viewBox="0 0 48 48"><rect x="5" y="10" width="12" height="28" rx="2"/><rect x="31" y="10" width="12" height="28" rx="2"/><path d="M13 24h22M29 18l7 6-7 6"/></svg>
+        <b>Dos ventanas cruzadas</b><small>Aberturas opuestas</small>
+      </button>
+      <button class="strategy-card" type="button" data-strategy="window_door">
+        <svg viewBox="0 0 48 48"><rect x="6" y="12" width="13" height="24" rx="2"/><rect x="31" y="7" width="11" height="31" rx="1"/><path d="M15 24h20M29 18l7 6-7 6"/></svg>
+        <b>Ventana + puerta</b><small>Flujo cruzado amplio</small>
+      </button>
+      <button class="strategy-card" type="button" data-strategy="cross_extractor">
+        <svg viewBox="0 0 48 48"><rect x="4" y="11" width="10" height="25" rx="2"/><rect x="34" y="11" width="10" height="25" rx="2"/><circle cx="24" cy="24" r="7"/><path d="M13 24h5M30 24h5M24 21c1-4 5-4 6-2 1 3-2 5-6 5"/></svg>
+        <b>2 ventanas + extractor</b><small>Ventilación cruzada asistida</small>
+      </button>
+      <button class="strategy-card" type="button" data-strategy="mechanical">
+        <svg viewBox="0 0 48 48"><circle cx="24" cy="24" r="16"/><circle cx="24" cy="24" r="3"/><path d="M24 21c1-8 8-8 10-4 2 5-4 8-10 7M27 25c7 4 4 11 0 11-5 0-5-7-3-12M21 25c-7 4-11-2-8-6 3-4 9 0 11 5"/></svg>
+        <b>Extractor / ventilador</b><small>Caudal conocido o estimado</small>
+      </button>
+      <button class="strategy-card" type="button" data-strategy="dehumidifier">
+        <svg viewBox="0 0 48 48"><rect x="11" y="6" width="26" height="36" rx="5"/><path d="M24 13s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13Z"/><path d="M16 36h16"/></svg>
+        <b>Deshumidificador</b><small>Extrae agua sin renovar aire</small>
+      </button>
+    </div>
+
+    <div id="naturalVentFields" class="natural-vent-fields">
+      <div id="singleOpeningFields" class="opening-scenario">
+        <div class="opening-title"><b>Ventana</b><span>Mide aproximadamente la parte que realmente queda abierta.</span></div>
+        <div class="form-grid three">
+          <div class="field"><label>Ancho útil ventana [m]</label><input id="win1W" type="number" min=".1" max="5" step=".05" value="0.9"></div>
+          <div class="field"><label>Alto útil ventana [m]</label><input id="win1H" type="number" min=".1" max="4" step=".05" value="1.0"></div>
+          <div class="field"><label>Apertura real ventana [%]</label><input id="win1Pct" type="number" min="5" max="100" step="5" value="60"></div>
+        </div>
+      </div>
+
+      <div id="crossOpeningFields" class="opening-scenario hidden">
+        <div class="dual-opening-grid">
+          <div class="opening-box">
+            <div class="opening-title"><b>Ventana 1 · entrada</b><span>Primera abertura.</span></div>
+            <div class="form-grid three">
+              <div class="field"><label>Ancho V1 [m]</label><input id="win1WCross" type="number" min=".1" max="5" step=".05" value="0.9"></div>
+              <div class="field"><label>Alto V1 [m]</label><input id="win1HCross" type="number" min=".1" max="4" step=".05" value="1.0"></div>
+              <div class="field"><label>Apertura V1 [%]</label><input id="win1PctCross" type="number" min="5" max="100" step="5" value="60"></div>
+            </div>
+          </div>
+          <div class="opening-box">
+            <div class="opening-title"><b>Ventana 2 · salida</b><span>Segunda abertura, idealmente opuesta.</span></div>
+            <div class="form-grid three">
+              <div class="field"><label>Ancho V2 [m]</label><input id="win2W" type="number" min=".1" max="5" step=".05" value="0.9"></div>
+              <div class="field"><label>Alto V2 [m]</label><input id="win2H" type="number" min=".1" max="4" step=".05" value="1.0"></div>
+              <div class="field"><label>Apertura V2 [%]</label><input id="win2Pct" type="number" min="5" max="100" step="5" value="60"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="windowDoorFields" class="opening-scenario hidden">
+        <div class="dual-opening-grid">
+          <div class="opening-box">
+            <div class="opening-title"><b>Ventana</b><span>Abertura de entrada o salida.</span></div>
+            <div class="form-grid three">
+              <div class="field"><label>Ancho ventana [m]</label><input id="wdWinW" type="number" min=".1" max="5" step=".05" value="0.9"></div>
+              <div class="field"><label>Alto ventana [m]</label><input id="wdWinH" type="number" min=".1" max="4" step=".05" value="1.0"></div>
+              <div class="field"><label>Apertura ventana [%]</label><input id="wdWinPct" type="number" min="5" max="100" step="5" value="70"></div>
+            </div>
+          </div>
+          <div class="opening-box">
+            <div class="opening-title"><b>Puerta</b><span>Ingresa el área que efectivamente queda libre.</span></div>
+            <div class="form-grid three">
+              <div class="field"><label>Ancho puerta [m]</label><input id="doorW" type="number" min=".3" max="3" step=".05" value="0.8"></div>
+              <div class="field"><label>Alto puerta [m]</label><input id="doorH" type="number" min="1" max="3" step=".05" value="2.0"></div>
+              <div class="field"><label>Apertura puerta [%]</label><input id="doorPct" type="number" min="5" max="100" step="5" value="80"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div id="crossExtractorFields" class="opening-scenario hidden">
+        <div class="dual-opening-grid">
+          <div class="opening-box">
+            <div class="opening-title"><b>Ventana 1</b><span>Entrada de aire.</span></div>
+            <div class="form-grid three">
+              <div class="field"><label>Ancho V1 asistida [m]</label><input id="ceWin1W" type="number" min=".1" max="5" step=".05" value="0.9"></div>
+              <div class="field"><label>Alto V1 asistida [m]</label><input id="ceWin1H" type="number" min=".1" max="4" step=".05" value="1.0"></div>
+              <div class="field"><label>Apertura V1 asistida [%]</label><input id="ceWin1Pct" type="number" min="5" max="100" step="5" value="60"></div>
+            </div>
+          </div>
+          <div class="opening-box">
+            <div class="opening-title"><b>Ventana 2</b><span>Segunda abertura.</span></div>
+            <div class="form-grid three">
+              <div class="field"><label>Ancho V2 asistida [m]</label><input id="ceWin2W" type="number" min=".1" max="5" step=".05" value="0.9"></div>
+              <div class="field"><label>Alto V2 asistida [m]</label><input id="ceWin2H" type="number" min=".1" max="4" step=".05" value="1.0"></div>
+              <div class="field"><label>Apertura V2 asistida [%]</label><input id="ceWin2Pct" type="number" min="5" max="100" step="5" value="60"></div>
+            </div>
+          </div>
+        </div>
+        <div class="form-grid">
+          <div class="field"><label>Caudal nominal del extractor [m³/h]</label><input id="comboExtractorFlow" type="number" min="20" max="2000" step="10" value="150"></div>
+        </div>
+        <p class="note">HIGROLAB combina el impulso natural y el extractor como una estimación asistida; no suma ambos caudales de forma directa.</p>
+      </div>
+
+      <div id="windCommonFields" class="form-grid">
+        <div class="field"><label>Condición exterior / viento</label>
+          <select id="windLevel">
+            <option value="calm">Muy poco viento</option>
+            <option value="light" selected>Brisa suave</option>
+            <option value="moderate">Viento moderado</option>
+            <option value="strong">Viento notorio</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="estimate-band">
+        <div><span>Área efectiva equivalente</span><strong id="effectiveArea">—</strong><small>m²</small></div>
+        <div class="primary"><span>Caudal estimado</span><strong id="estimatedFlow">—</strong><small>m³/h</small></div>
+        <div><span>Rango orientativo</span><strong id="estimatedRange">—</strong><small>m³/h</small></div>
+        <div><span>ACH mientras está abierto</span><strong id="openAch">—</strong><small>1/h</small></div>
+      </div>
+      <p class="note">El caudal natural es una <b>estimación</b>. Para dos aberturas se considera el tamaño de ambas; la abertura menor limita el intercambio. Viento, orientación, presión y obstáculos pueden cambiar el caudal real.</p>
+    </div>
+
+    <div id="mechanicalFields" class="form-grid hidden">
+      <div class="field"><label>Caudal del extractor / ventilador [m³/h]</label><input id="mechanicalFlow" type="number" min="10" max="2000" step="10" value="120"></div>
+    </div>
+    <div id="dehumidifierFields" class="dehum-fields hidden">
+      <div class="dehum-preset">
+        <div class="dehum-icon"><svg viewBox="0 0 48 48"><rect x="11" y="6" width="26" height="36" rx="5"/><path d="M24 13s-7 8-7 13a7 7 0 0 0 14 0c0-5-7-13-7-13Z"/></svg></div>
+        <div><small>PRESET DE REFERENCIA</small><b>Deshumidificador 25 L/24 h</b><span>Capacidad nominal editable. Estanque de referencia: 4 L.</span></div>
+      </div>
+      <div class="form-grid">
+        <div class="field"><label>Capacidad nominal [L/24 h]</label><input id="dehumCapacity" type="number" min="1" max="100" step="1" value="25"></div>
+        <div class="field"><label>Factor real de trabajo [%]</label><input id="dehumFactor" type="number" min="10" max="100" step="5" value="55"><small>Permite bajar la capacidad nominal a una condición doméstica más conservadora.</small></div>
+        <div class="field"><label>Capacidad del estanque [L]</label><input id="dehumTank" type="number" min=".5" max="20" step=".5" value="4"></div>
+      </div>
+      <p class="note">La capacidad “25 L/24 h” es una capacidad nominal de extracción. La extracción real depende de temperatura y HR del recinto; por eso HIGROLAB permite aplicar un factor real de trabajo.</p>
+    </div>
+  </div>
+
+  <div id="technicalVentPanel" class="hidden">
+    <div class="form-grid">
+      <div class="field"><label>Caudal de ventilación conocido [m³/h]</label><input id="flow" type="number" min="1" max="2000" step="5" value="90"></div>
+    </div>
+    <p class="note">Usa este modo solo si conoces el caudal medido o de diseño. El resto del módulo utilizará este mismo valor.</p>
+  </div>
+
+  <div class="section-divider"></div>
+
+  <div class="vent-duration-row">
+    <div>
+      <span class="mini-label" id="durationQuestion">¿Cuánto tiempo abrirás?</span>
+      <div class="vent-time-buttons" id="ventTimeButtons">
+        <button type="button" data-min="4">4 min</button>
+        <button type="button" data-min="5">5 min</button>
+        <button type="button" data-min="10">10 min</button>
+        <button type="button" data-min="15" class="active">15 min</button>
+        <button type="button" data-min="20">20 min</button>
+        <button type="button" data-min="30">30 min</button>
+      </div>
+    </div>
+    <div class="vent-duration-summary">
+      <span>Escenario activo</span><strong id="scenarioText">—</strong>
+    </div>
+    <div class="ach-help">
+      <b>¿Qué es ACH?</b><span><strong>ACH</strong> = renovaciones de aire por hora. 1 ACH significa mover en una hora un volumen de aire equivalente al volumen completo del recinto.</span>
+    </div>
+  </div>
+
+  <div class="house-viz practical-house" id="houseViz">
+    <svg viewBox="0 0 720 330" aria-label="Visualización de la estrategia de ventilación">
+      <defs>
+        <linearGradient id="roomFill" x1="0" x2="1"><stop id="roomStop1" offset="0" stop-color="#e7ecee"/><stop id="roomStop2" offset="1" stop-color="#dce4e7"/></linearGradient>
+        <filter id="blur"><feGaussianBlur stdDeviation="10"/></filter>
+      </defs>
+      <rect x="145" y="70" width="430" height="195" rx="6" fill="url(#roomFill)" stroke="#57727c" stroke-width="3"/>
+      <path d="M145 70 360 25 575 70" fill="#eaf1f3" stroke="#57727c" stroke-width="3"/>
+
+      <g id="leftWindow">
+        <rect x="145" y="135" width="28" height="68" fill="#cfe4e9" stroke="#4e7582" stroke-width="2"/>
+      </g>
+      <g id="rightWindow">
+        <rect x="547" y="135" width="28" height="68" fill="#cfe4e9" stroke="#4e7582" stroke-width="2"/>
+      </g>
+      <g id="doorOpening" opacity="0">
+        <rect x="520" y="150" width="55" height="115" fill="#d8e6e9" stroke="#57727c"/>
+      </g>
+
+      <g id="humidityCloud" opacity=".55">
+        <ellipse cx="360" cy="170" rx="130" ry="68" fill="#778b91" opacity=".30" filter="url(#blur)"/>
+        <circle cx="305" cy="160" r="34" fill="#758c92" opacity=".20"/>
+        <circle cx="395" cy="180" r="42" fill="#758c92" opacity=".20"/>
+      </g>
+
+      <g id="airIn" class="air-stream">
+        <path d="M45 165 C90 165 110 155 150 155" fill="none" stroke="#42a9c2" stroke-width="7" stroke-linecap="round"/>
+        <path d="m136 143 18 12-18 12" fill="none" stroke="#42a9c2" stroke-width="5"/>
+      </g>
+      <g id="airOut" class="air-stream">
+        <path d="M570 185 C615 185 630 170 680 170" fill="none" stroke="#66a842" stroke-width="7" stroke-linecap="round"/>
+        <path d="m665 158 18 12-18 12" fill="none" stroke="#66a842" stroke-width="5"/>
+      </g>
+      <g id="singleReturn" opacity="0" class="air-stream">
+        <path d="M150 205 C110 205 95 220 55 220" fill="none" stroke="#9ab7bf" stroke-width="5" stroke-linecap="round"/>
+      </g>
+
+      <text x="44" y="130" fill="#36798c" font-size="13" font-weight="700">AIRE EXTERIOR</text>
+      <text x="590" y="215" fill="#60853a" font-size="13" font-weight="700">SALIDA</text>
+      <text id="houseRhText" x="360" y="158" text-anchor="middle" fill="#153f4d" font-size="34" font-weight="900">— % HR</text>
+      <text id="houseRhAfterText" x="360" y="190" text-anchor="middle" fill="#63777f" font-size="14">tras ventilar: — % HR</text>
+      <text id="houseAchText" x="360" y="216" text-anchor="middle" fill="#63777f" font-size="12">— ACH durante apertura</text>
+    </svg>
+    <div class="house-caption">
+      <span id="airMotionLabel">—</span>
+      <b id="houseStatus">—</b>
+    </div>
+  </div>
+</section>
+
+<section class="card full result-card">
+  <div class="section-head">
+    <div><p class="kicker">04 · Resultado del escenario</p><h2>¿Qué efecto tendría esta ventilación?</h2><span class="calc-origin mixed">FÍSICO + ESTIMACIÓN</span></div>
+    <span id="ventAdviceBadge" class="drying-badge">—</span>
+  </div>
+
+  <div class="summary-grid">
+    <div class="stat"><small>Caudal usado</small><strong id="activeFlow">—</strong><em>m³/h</em></div>
+    <div class="stat"><small>HR antes de ventilar</small><strong id="beforeVentRh">—</strong><em>%</em></div>
+    <div class="stat"><small>HR después</small><strong id="afterVentRh">—</strong><em>%</em></div>
+    <div class="stat"><small>Reducción exceso de vapor</small><strong id="vaporReduction">—</strong><em>%</em></div>
+  </div>
+
+  <div class="practical-result-grid">
+    <div class="impact-ring" id="impactRing"><strong id="impactPct">—</strong><span>%</span><small>del exceso de vapor retirado*</small></div>
+    <div class="practical-recommend">
+      <p id="ventAdviceText">—</p>
+      <div class="recommend-lines">
+        <div><span>Agua retirada del aire</span><b id="waterRemoved">— g</b></div>
+        <div><span>Renovaciones durante apertura</span><b id="ventAirChanges">—</b></div>
+        <div><span>Caudal necesario continuo para HR objetivo</span><b id="reqflow">— m³/h</b></div>
+        <div><span>ACH continuo requerido</span><b id="reqach">—</b></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="vent-timeline">
+    <div class="timeline-title"><b>Evolución estimada de HR mientras las ventanas están abiertas</b><span id="timelineSubtitle">—</span></div>
+    <svg id="ventTimelineChart" viewBox="0 0 900 280" class="chart-svg"></svg>
+  </div>
+
+  <div class="callout" id="status">—</div>
+  <p class="note">*Modelo de mezcla perfecta, sin generación adicional de vapor durante el periodo de apertura. Es una estimación educativa y no una medición del caudal real.</p>
+</section>
+
+<section class="card full normative-card">
+  <div class="section-head"><div><p class="kicker">04B · Referencia normativa de ventilación</p><h2>Flujo mínimo higiénico CEV 2025</h2><span class="calc-origin normative">NORMATIVO / CEV</span></div><span id="cevStatusBadge" class="drying-badge">—</span></div>
+  <div class="norm-formula"><div><small>ECUACIÓN 16 · ANEXO D MANUAL CEV 2025</small><strong>Fmin = ((0,3 · AV + 2,5 · NP) · 3,6) / VV</strong></div><p><b>AV</b> = área de piso [m²] · <b>NP</b> = dormitorios + 1 · <b>VV</b> = volumen [m³].</p></div>
+  <div class="summary-grid norm-summary">
+    <div class="stat"><small>Personas CEV (NP)</small><strong id="cevNp">—</strong><em>personas</em></div>
+    <div class="stat"><small>Fmin CEV</small><strong id="cevFmin">—</strong><em>ren/h</em></div>
+    <div class="stat"><small>Caudal equivalente mínimo</small><strong id="cevQmin">—</strong><em>m³/h</em></div>
+    <div class="stat"><small>Caudal del escenario</small><strong id="cevQscenario">—</strong><em>m³/h</em></div>
+  </div>
+  <div id="cevStatusText" class="callout">—</div>
+  <div class="norm-scope"><b>Alcance</b><p>Compara el escenario con Fmin del Manual CEV 2025. No acredita por sí solo cumplimiento completo de NCh3308:2024/NCh3309:2022 ni sustituye memoria de cálculo, pérdidas de carga, documentación de equipos o el informe exigido por OGUC.</p></div>
+</section>
+
+<section class="card full drying-card">
+  <div class="section-head"><div><p class="kicker">05 · ¿Conviene ventilar ahora?</p><h2>¿Conviene ventilar con este aire exterior?</h2><span class="calc-origin physical">FÍSICO + CRITERIO HIGROLAB</span></div><span class="drying-badge" id="dryingBadge">—</span></div>
+  <div class="drying-explainer">
+    <div><b>¿De qué depende?</b><span>No depende de la HR exterior por sí sola. HIGROLAB combina <strong>temperatura + HR</strong> para obtener humedad absoluta en g/m³.</span></div>
+    <div class="drying-rule"><span id="dryingRuleText">—</span></div>
+  </div>
+  <div class="drying-grid">
+    <div class="air-box exterior"><small>EXTERIOR</small><strong id="outsideState">—</strong><span id="aho">— g/m³</span></div>
+    <div class="drying-arrow"><span>→</span><b id="dryingPer100">—</b><small>agua que podría transportar cada 100 m³ renovados*</small></div>
+    <div class="air-box interior"><small>INTERIOR ESTIMADO</small><strong id="insideState">—</strong><span id="ahi">— g/m³</span></div>
+  </div>
+  <p class="note">*Indicador comparativo basado en diferencia de humedad absoluta entre aire interior y exterior. No considera almacenamiento higroscópico de materiales ni dinámica transitoria detallada.</p>
+</section>
+
+
+<section class="card full water-story-card">
+  <div class="section-head">
+    <div><p class="kicker">06 · Agua retirada del aire</p><h2>¿Cuánta humedad estamos sacando realmente?</h2></div>
+    <span class="water-story-badge" id="waterStoryBadge">—</span>
+  </div>
+  <div class="water-story-grid">
+    <div class="bottle-wrap">
+      <div class="bottle">
+        <div id="bottleFill" class="bottle-fill"></div>
+        <div class="bottle-mark m1">1,0 L</div>
+        <div class="bottle-mark m05">0,5 L</div>
+      </div>
+      <small>Litros equivalentes retirados</small>
+    </div>
+    <div class="water-story-copy">
+      <div class="big-water-number"><strong id="removedLiters">—</strong><span>L eq.</span></div>
+      <p id="waterStoryText">—</p>
+      <div class="water-metrics">
+        <div><span>Humedad absoluta inicial</span><b id="ahBefore">— g/m³</b></div>
+        <div><span>Humedad absoluta final</span><b id="ahAfter">— g/m³</b></div>
+        <div><span>Diferencia retirada</span><b id="ahDelta">— g/m³</b></div>
+        <div><span>Masa total retirada</span><b id="removedGrams">— g</b></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="card full dew-risk-card">
+  <div class="section-head">
+    <div><p class="kicker">07 · Punto de rocío y riesgo superficial</p><h2>¿La estrategia te aleja de la condensación?</h2></div>
+    <span id="dewRiskBadge" class="drying-badge">—</span>
+  </div>
+  <div class="dew-controls">
+    <div class="field"><label>Temperatura superficial interior de referencia [°C]</label><input id="surfaceTempRef" type="number" min="-5" max="35" step=".1" value="14"><small>Puede ser una medición con termómetro infrarrojo o una estimación del muro.</small></div>
+  </div>
+  <div class="dew-summary-grid">
+    <div><span>Punto de rocío antes</span><strong id="dewBefore">—</strong><small>°C</small></div>
+    <div><span>Punto de rocío después</span><strong id="dewAfter">—</strong><small>°C</small></div>
+    <div><span>Margen superficial antes</span><strong id="marginBefore">—</strong><small>°C</small></div>
+    <div><span>Margen superficial después</span><strong id="marginAfter">—</strong><small>°C</small></div>
+  </div>
+  <div class="dew-thermometer">
+    <div class="dew-scale"><span id="surfaceMarker" class="dew-marker surface-marker">Superficie</span><span id="dewMarkerBefore" class="dew-marker before-marker">Rocío antes</span><span id="dewMarkerAfter" class="dew-marker after-marker">Rocío después</span></div>
+  </div>
+  <div class="callout" id="dewRiskText">—</div>
+  <p class="note">La ventilación reduce el punto de rocío si consigue retirar vapor. Para evaluar condensación superficial se necesita comparar ese punto de rocío con la temperatura real o estimada de la superficie.</p>
+</section>
+
+</div>
+</main>
+
+<footer class="wrap footer">HIGROLAB · Modelo simplificado de balance de vapor y ventilación<div style="margin-top:8px;line-height:1.55">
+© 2026 · Derechos reservados a Gonzalo Campos V. · Constructor Civil · Evaluador CEV · Res. Ex. Acreditación 1336/2025<br>
+<a href="mailto:gonzaloacv@gmail.com">gonzaloacv@gmail.com</a>
+</div><div class="public-scope-note">HIGROLAB es una herramienta independiente de apoyo técnico. No corresponde a una plataforma oficial MINVU ni constituye por sí sola una certificación CEV.</div></footer>
+<script defer src="assets/ventilacion-humedad.js"></script>
+<script defer src="assets/reportes.js"></script>
+<script src="assets/navigation.js"></script>
+<script src="assets/header-motion.js"></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"/><meta content="width=device-width,initial-scale=1" name="viewport"/><title>HIGROLAB · Punto de rocío</title><link href="styles.css" rel="stylesheet"/>
+<meta content="strict-origin-when-cross-origin" name="referrer"/><link rel="stylesheet" href="assets/higrolab-light-ui.css">
+<link rel="stylesheet" href="assets/higrolab-compact.css">
+<link rel="stylesheet" href="assets/higrolab-v882.css">
+<link rel="stylesheet" href="assets/higrolab-japandi.css">
+<link rel="stylesheet" href="assets/higrolab-petroleum-white.css">
+<!-- HIGROLAB V8.8.5 FINAL VIVID -->
+<!-- HIGROLAB V8.9.10 -->
+<!-- HIGROLAB V8.9.12 PUBLICA -->
+<!-- HIGROLAB V8.9.13 · PUBLICA FINAL -->
+</head><body class="hl-ui hl-humidity hl-compact-v881 hl-v882 hl-japandi hl-petroleum-white"><header class="top">
+<div class="wrap nav"><a class="brand hl-brand" href="index.html"><span class="brand-icon"></span><span class="hl-brand-copy"><span>HIGRO<em>LAB</em></span><small>BUILDING SCIENCE</small></span></a><div class="nav-actions"><button class="nav-back-btn" type="button" data-higrolab-back aria-label="Volver a la página anterior"><span aria-hidden="true">←</span> Atrás</button><nav class="navlinks"><a href="index.html"><span class="hl-nav-dot hl-dot-home"></span>Inicio</a><a class="active" href="calculadoras.html"><span class="hl-nav-dot hl-dot-tools"></span>Herramientas</a><a href="zona-interactiva.html"><span class="hl-nav-dot hl-dot-zone"></span>Zona interactiva</a></nav><a class="hl-nav-solar" href="simulador-solar.html"><span class="hl-nav-sun">☀</span><span class="hl-nav-solar-label">Solar Studio</span></a></div></div><div class="wrap hero"><div class="eyebrow">Calculadora con medición superficial</div><h1>Riesgo de condensación y punto de rocío</h1><p>Compara la temperatura mínima de una superficie con el punto de rocío del aire interior.</p></div></header>
+<main class="wrap main"><div class="calc-grid"><section class="card"><div class="section-head"><div><p class="kicker">01 · Datos</p><h2>Condiciones medidas</h2></div></div>
+<div class="input-block"><div class="input-top"><label>Temperatura ambiente</label><div class="number-wrap"><input id="taN" step=".1" type="number"/><span>°C</span></div></div><input class="range" id="ta" max="35" min="-5" step=".1" type="range"/></div>
+<div class="input-block"><div class="input-top"><label>Humedad relativa</label><div class="number-wrap"><input id="rhN" step="1" type="number"/><span>%</span></div></div><input class="range" id="rh" max="100" min="20" step="1" type="range"/></div>
+<div class="input-block"><div class="input-top"><label>Temperatura mínima del muro</label><div class="number-wrap"><input id="wallN" step=".1" type="number"/><span>°C</span></div></div><input class="range" id="wall" max="35" min="-10" step=".1" type="range"/></div>
+<div class="input-block"><div class="input-top"><label>Margen térmico</label><div class="number-wrap"><input id="mtN" step=".1" type="number"/><span>°C</span></div></div><input class="range" id="mt" max="5" min="0" step=".1" type="range"/></div>
+<div class="input-block"><div class="input-top"><label>Margen adicional HR</label><div class="number-wrap"><input id="mrhN" step="1" type="number"/><span>%</span></div></div><input class="range" id="mrh" max="10" min="0" step="1" type="range"/></div></section>
+<section class="card"><div class="section-head"><div><p class="kicker">02 · Resultado</p><h2>Evaluación actual</h2></div></div><div class="results"><div class="metric"><span>Punto de rocío</span><strong id="dew">—</strong></div><div class="metric"><span>Margen muro − rocío</span><strong id="delta">—</strong></div><div class="metric"><span>HR máxima sin condensación</span><strong id="maxrh">—</strong></div><div class="metric"><span>HR máxima con margen</span><strong id="saferh">—</strong></div><div class="metric"><span>Set recomendado</span><strong id="setp">—</strong></div></div><div class="diagnosis" id="diag">—</div><div class="chart-wrap" style="margin-top:14px"><svg id="riskChart" viewbox="0 0 700 280"></svg></div></section></div></main><footer class="wrap footer">Ecuación de Magnus · a = 17,62 · b = 243,12 °C<div style="margin-top:8px;line-height:1.55">
+© 2026 · Derechos reservados a Gonzalo Campos V. · Constructor Civil · Evaluador CEV · Res. Ex. Acreditación 1336/2025<br>
+<a href="mailto:gonzaloacv@gmail.com">gonzaloacv@gmail.com</a>
+</div><div class="public-scope-note">HIGROLAB es una herramienta independiente de apoyo técnico. No corresponde a una plataforma oficial MINVU ni constituye por sí sola una certificación CEV.</div></footer><script src="rocio.js"></script><script defer src="assets/reportes.js"></script>
+<script src="assets/navigation.js"></script>
+<script src="assets/header-motion.js"></script>
+</body></html>

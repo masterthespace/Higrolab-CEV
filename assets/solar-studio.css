@@ -1,0 +1,336 @@
+:root{--ink:#13262d;--muted:#64747b;--line:#dbe3e6;--panel:#fff;--accent:#86b817;--blue:#0b5f7d;--bg:#eef2f3}.studio{max-width:1800px;margin:0 auto;padding:14px}.studio-topbar{height:54px;background:#fff;border:1px solid var(--line);border-radius:14px 14px 0 0;display:flex;align-items:center;justify-content:space-between;padding:0 14px}.segmented{display:flex;background:#edf2f3;border-radius:9px;padding:4px}.segmented button{border:0;background:transparent;padding:9px 18px;font-weight:800;font-size:12px;border-radius:7px;cursor:pointer}.segmented .active{background:#13262d;color:#fff}.project-meta{display:flex;gap:10px;align-items:center}.project-meta span{font-size:12px;color:var(--muted)}.project-meta button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px 12px}.workspace{height:calc(100vh - 220px);min-height:650px;display:grid;grid-template-columns:82px 1fr 310px;background:#fff;border:1px solid var(--line);border-top:0}.toolrail{border-right:1px solid var(--line);padding:10px 7px;display:flex;flex-direction:column;gap:7px;background:#f8fafb}.toolrail button{height:64px;border:1px solid transparent;background:transparent;border-radius:10px;font-size:21px;cursor:pointer;color:#30434a}.toolrail button span{display:block;font-size:9px;margin-top:5px}.toolrail button.active,.toolrail button:hover{background:#fff;border-color:#cad7db;box-shadow:0 2px 10px #0b23300d;color:#0b5f7d}.viewport-wrap{position:relative;min-width:0;background:#dfe6e8;overflow:hidden}.viewport{position:absolute;inset:0;display:none}.viewport.active{display:block}.viewport canvas,#three-stage canvas,#three-solar canvas{display:block;width:100%;height:100%}#three-stage,#three-solar{position:absolute;inset:0}.inspector{border-left:1px solid var(--line);overflow:auto;background:#f8fafb;padding:10px}.panel{background:#fff;border:1px solid var(--line);border-radius:10px;padding:13px;margin-bottom:10px}.panel h3{font-size:10px;letter-spacing:.12em;color:#567078;margin:0 0 12px}.panel label{font-size:11px;font-weight:700;color:#445b63;display:block;margin:9px 0}.panel input,.panel select{width:100%;box-sizing:border-box;margin-top:5px;border:1px solid #cfdadd;border-radius:7px;padding:8px;background:#fff}.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.upload{border:1px dashed #9fb1b7;padding:12px;border-radius:8px;text-align:center}.upload input{border:0;padding:4px}.mini,.empty{font-size:11px;color:var(--muted);line-height:1.5}.switch{display:flex!important;align-items:center;gap:7px}.switch input{width:auto;margin:0}.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}.metrics div{background:#f2f6f7;border-radius:7px;padding:7px}.metrics span{font-size:9px;color:#718187;display:block}.metrics strong{font-size:12px}.hud{position:absolute;background:#10262dda;color:#fff;border-radius:8px;padding:8px 10px;pointer-events:none;font-size:11px;backdrop-filter:blur(8px)}.hud strong,.hud span{display:block}.hud span{opacity:.8;margin-top:2px}.top-left{left:14px;top:14px}.bottom-left{left:14px;bottom:14px}.viewcube{position:absolute;right:18px;top:18px;display:grid;gap:3px}.viewcube div{display:flex;gap:3px}.viewcube button{width:44px;height:36px;border:1px solid #aebdc2;background:#fffffff0;font-size:10px;font-weight:800;box-shadow:0 2px 7px #0001}.solar-time{position:absolute;left:50%;transform:translateX(-50%);bottom:22px;width:min(620px,75%);background:#fff;border:1px solid var(--line);border-radius:12px;display:grid;grid-template-columns:36px 1fr 54px;gap:10px;align-items:center;padding:10px 14px;box-shadow:0 8px 30px #0002}.solar-time button{border:0;background:#13262d;color:#fff;width:32px;height:32px;border-radius:50%}.solar-readout{min-width:150px}.vertex-editor{display:grid;grid-template-columns:1fr 1fr;gap:7px}.vertex-editor button{grid-column:1/-1;border:1px solid #e2b6b6;background:#fff5f5;border-radius:7px;padding:8px}.facade-row{font-size:11px;padding:7px 0;border-bottom:1px solid #edf1f2}.facade-row strong{display:block}@media(max-width:1000px){.workspace{grid-template-columns:64px 1fr}.inspector{position:absolute;right:10px;top:70px;width:280px;max-height:75%;z-index:10;box-shadow:0 10px 30px #0002}.toolrail button span{display:none}.toolrail button{height:50px}.workspace{height:760px}}
+
+/* V6.3.3 — selección 3D + análisis diario */
+.model-hint{max-width:260px}
+#three-stage canvas,#three-solar canvas{cursor:grab}
+#three-stage canvas:active,#three-solar canvas:active{cursor:grabbing}
+.solar-legend{position:absolute;right:18px;bottom:18px;background:#ffffffed;border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;gap:12px;align-items:center;font-size:10px;color:#40545b;box-shadow:0 5px 18px #0001}
+.solar-legend span{display:flex;align-items:center;gap:5px}
+.solar-legend .dot{width:9px;height:9px;border-radius:50%;display:inline-block}.solar-legend .sun{background:#f2b21b;box-shadow:0 0 0 3px #f2b21b22}
+.solar-legend .line{width:19px;height:2px;display:inline-block}.solar-legend .path{background:#cf5a52}
+.solar-legend .swatch{width:13px;height:9px;border-radius:2px;display:inline-block}.solar-legend .selected{background:#86b817}
+.sun-dashboard{max-width:1800px;margin:16px auto 34px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:20px}
+.sun-dashboard-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-start;border-bottom:1px solid #edf1f2;padding-bottom:16px}
+.sun-dashboard h2{margin:3px 0 5px;font-size:22px;color:#173039}.sun-dashboard p{margin:0;max-width:860px;color:#687a81;font-size:12px;line-height:1.55}
+.dash-kicker{font-size:9px;font-weight:900;letter-spacing:.15em;color:#0b5f7d}.dash-summary{text-align:right;background:#f4f8f8;border-radius:10px;padding:10px 14px;min-width:145px}.dash-summary span{display:block;font-size:22px;font-weight:900;color:#173039}.dash-summary small{font-size:9px;color:#728288}
+.sun-hours-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:10px;margin-top:16px}.sun-empty{grid-column:1/-1;color:#738289;font-size:12px;padding:20px;text-align:center;background:#f6f8f9;border-radius:10px}
+.facade-sun-card{border:1px solid #dfe7e9;border-radius:11px;padding:11px;background:#fbfcfc;cursor:pointer;transition:.15s}.facade-sun-card:hover{border-color:#9db0b6;transform:translateY(-1px)}.facade-sun-card.active{border-color:#86b817;box-shadow:0 0 0 2px #86b81722;background:#fbfff4}
+.facade-sun-head{display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.facade-sun-head strong{font-size:13px;color:#173039}.facade-sun-head span{font-size:10px;color:#718187}.sun-hours{font-size:20px!important;font-weight:900;color:#0b5f7d!important}
+.sun-track{height:10px;background:#e6ecee;border-radius:999px;position:relative;overflow:hidden;margin-top:9px}.sun-track.large{height:16px;margin-top:6px}.sun-segment{position:absolute;top:0;bottom:0;background:#f0b523;border-radius:999px}.sun-segment.selfshade{background:#86b817}
+.sun-range{display:flex;justify-content:space-between;font-size:9px;color:#87949a;margin-top:5px}
+.sun-selected{margin-top:18px;border-top:1px solid #edf1f2;padding-top:16px;display:grid;grid-template-columns:minmax(220px,1fr) minmax(350px,1.5fr);gap:16px 24px;align-items:start}.sun-selected>div:first-child strong{display:block;margin:4px 0;font-size:17px;color:#173039}
+.selected-metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.selected-metrics div{background:#f3f7f7;border-radius:9px;padding:9px}.selected-metrics span{font-size:9px;color:#718187;display:block}.selected-metrics strong{font-size:13px;color:#173039}
+.selected-timeline{grid-column:1/-1}.timeline-scale{display:flex;justify-content:space-between;font-size:9px;color:#8a979c;padding:0 2px}
+.facade-inspector .facade-title{font-size:15px;color:#173039;margin-bottom:7px}.facade-inspector .facade-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}.facade-inspector .facade-grid div{background:#f3f7f7;border-radius:7px;padding:7px}.facade-inspector span{font-size:9px;color:#74848a;display:block}.facade-inspector strong{font-size:12px;color:#173039}.facade-state{margin-top:8px;padding:8px;border-radius:7px;font-size:11px;font-weight:800}.facade-state.on{background:#fff4ce;color:#745700}.facade-state.off{background:#eef3f4;color:#53666d}
+.vertex3d-info{font-size:11px;line-height:1.55}.vertex3d-info strong{color:#173039}
+@media(max-width:900px){.sun-dashboard-head{display:block}.dash-summary{text-align:left;margin-top:12px}.sun-selected{grid-template-columns:1fr}.selected-metrics{grid-template-columns:1fr 1fr}.solar-legend{display:none}}
+
+/* V6.3.5 — identificación visual de fachadas */
+.facade-label-layer{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.facade-label-3d{position:absolute;transform:translate(-50%,-50%);background:#0b3f52e8;color:#fff;border:1px solid #ffffff55;border-radius:6px;padding:3px 6px;font-size:9px;font-weight:900;letter-spacing:.03em;box-shadow:0 2px 8px #0003;white-space:nowrap;transition:opacity .12s,transform .12s}
+.facade-label-3d small{display:block;font-size:7px;font-weight:700;opacity:.82;letter-spacing:0}
+.facade-label-3d.active{background:#86b817;color:#142400;transform:translate(-50%,-50%) scale(1.08);border-color:#dff5a6}
+.facade-label-3d.hidden{opacity:0}
+@media(max-width:720px){.facade-label-3d{font-size:8px;padding:2px 5px}.facade-label-3d small{display:none}}
+
+.coverage-note{font-size:9px;color:#718187;margin-top:5px}
+.coverage-badge{display:inline-block;background:#eef7dc;color:#506b00;border-radius:999px;padding:2px 7px;font-size:8px;font-weight:900;margin-left:5px}
+
+/* V6.3.7 — escala tridimensional coherente */
+.model-scale-hud{
+  position:absolute;left:18px;bottom:18px;z-index:8;
+  padding:6px 9px;border-radius:7px;background:#ffffffeb;border:1px solid #cbd7da;
+  color:#3b545e;font-size:9px;font-weight:800;pointer-events:none;
+  box-shadow:0 3px 12px #0001
+}
+
+/* V6.3.8 — escala real, regla vertical y persona de referencia */
+.scale-warning{
+  position:absolute;right:18px;top:18px;z-index:9;
+  padding:7px 10px;border-radius:7px;
+  background:#fff2c8e8;border:1px solid #d4ad3a;color:#6f5600;
+  font-size:9px;font-weight:900;letter-spacing:.04em;pointer-events:none
+}
+.scale-warning.hidden{display:none}
+
+/* V6.3.11 — control de imagen de referencia */
+.image-actions{display:flex;gap:7px;margin-top:8px}
+.image-actions button{
+  width:100%;border:1px solid #d3a9a9;background:#fff7f7;color:#8c3838;
+  border-radius:7px;padding:8px 10px;font-size:10px;font-weight:800;cursor:pointer
+}
+.image-actions button:hover:not(:disabled){background:#fff0f0;border-color:#c77f7f}
+.image-actions button:disabled{opacity:.42;cursor:not-allowed}
+.image-help{margin-top:6px}
+
+/* V8.3.2 · legibilidad Solar Studio */
+.solar-app,.solar-app label,.solar-app input,.solar-app select,.solar-app button,.panel,.panel label,.panel input,.panel select,.panel button{font-size:.78rem!important}
+.panel h3{font-size:.88rem!important}.panel small,.solar-app small{font-size:.68rem!important;line-height:1.35!important}
+
+
+/* V8.7.3 · referencia satelital: imagen o Google Maps */
+.reference-tabs{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:5px;
+  margin:2px 0 10px;
+  padding:4px;
+  border:1px solid #d5e0e4;
+  border-radius:10px;
+  background:#eef4f6
+}
+.reference-tab{
+  min-height:34px;
+  border:0;
+  border-radius:7px;
+  background:transparent;
+  color:#61757d;
+  font:800 .68rem/1 system-ui,-apple-system,"Segoe UI",sans-serif;
+  cursor:pointer
+}
+.reference-tab.active{
+  background:#fff;
+  color:#123f50;
+  box-shadow:0 2px 7px rgba(14,54,68,.08)
+}
+.reference-pane{display:none}
+.reference-pane.active{display:block}
+.solar-google-map{
+  overflow:hidden;
+  border:1px solid #cbd9de;
+  border-radius:10px;
+  background:#e8eff1
+}
+.solar-google-map-head{
+  display:flex;
+  justify-content:space-between;
+  gap:8px;
+  padding:8px 9px;
+  border-bottom:1px solid #d6e1e5;
+  background:#f8fbfc;
+  color:#536b74;
+  font-size:.62rem;
+  font-weight:800
+}
+.solar-google-map-head span:last-child{
+  font-family:ui-monospace,SFMono-Regular,Consolas,monospace;
+  font-variant-numeric:tabular-nums;
+  font-weight:600
+}
+.solar-google-map iframe{
+  display:block;
+  width:100%;
+  height:255px;
+  border:0;
+  background:#dce7ea
+}
+.map-actions{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:6px;
+  margin-top:8px
+}
+.map-link-button{
+  display:flex;
+  min-height:36px;
+  align-items:center;
+  justify-content:center;
+  border:1px solid #cbd9de;
+  border-radius:8px;
+  background:#f7fafb;
+  color:#124c61;
+  font-size:.68rem;
+  font-weight:850;
+  text-decoration:none
+}
+.map-link-button:hover{background:#edf5f7}
+
+
+/* V8.7.4 · Google Static Maps como fondo trazable de la planta */
+#plan-view{overflow:hidden}
+.plan-map-reference{
+  position:absolute;
+  z-index:1;
+  display:none;
+  max-width:none;
+  pointer-events:none;
+  user-select:none;
+  -webkit-user-drag:none;
+  object-fit:fill;
+  filter:saturate(.88) contrast(.96) brightness(1.04);
+}
+.plan-map-reference.active{display:block}
+#plan-view #cad{position:absolute;inset:0;z-index:2}
+#plan-view .hud{z-index:4}
+
+.static-map-loader{
+  margin-top:10px;
+  padding-top:10px;
+  border-top:1px solid #dde6e9
+}
+.static-map-title{
+  margin-bottom:9px;
+  padding:9px 10px;
+  border-radius:9px;
+  background:#fff8eb;
+  border:1px solid #ead6aa
+}
+.static-map-title b{
+  display:block;
+  color:#735112;
+  font-size:.72rem
+}
+.static-map-title span{
+  display:block;
+  margin-top:3px;
+  color:#6d6557;
+  font-size:.62rem;
+  line-height:1.45
+}
+.static-key-memory{
+  display:flex!important;
+  align-items:center;
+  gap:7px;
+  font-size:.62rem!important;
+  font-weight:650!important;
+  color:#667981!important
+}
+.static-key-memory input{
+  width:auto!important;
+  margin:0!important
+}
+.static-map-actions{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:6px;
+  margin-top:8px
+}
+.static-map-actions button{
+  width:100%;
+  min-height:36px;
+  border:1px solid #cbd9de;
+  border-radius:8px;
+  background:#f7fafb;
+  color:#124c61;
+  font-size:.68rem;
+  font-weight:850;
+  cursor:pointer
+}
+.static-map-actions #load-static-map-plan{
+  background:#dfa52c;
+  border-color:#dfa52c;
+  color:#fff
+}
+.static-map-actions #load-static-map-plan:hover{background:#c88e16}
+.static-map-actions button:disabled{opacity:.45;cursor:not-allowed}
+.static-map-status{
+  margin-top:7px;
+  padding:8px 9px;
+  border-radius:8px;
+  background:#f6f8f9
+}
+
+
+
+/* V8.7.7 · captura directa del mapa para usar como referencia de PLANTA */
+.map-capture-card{
+  margin-top:10px;
+  padding:11px;
+  border:1px solid #bfe0e7;
+  border-radius:10px;
+  background:linear-gradient(145deg,#f3fbfd,#ffffff);
+  box-shadow:0 5px 14px rgba(22,166,199,.06);
+}
+.map-capture-heading{
+  display:flex;
+  align-items:flex-start;
+  justify-content:space-between;
+  gap:8px;
+}
+.map-capture-heading b{
+  display:block;
+  color:#174b5c;
+  font-size:.74rem;
+}
+.map-capture-heading span:not(.map-capture-badge){
+  display:block;
+  margin-top:2px;
+  color:#5b727b;
+  font-size:.64rem;
+  line-height:1.4;
+}
+.map-capture-badge{
+  flex:0 0 auto;
+  padding:4px 6px;
+  border-radius:999px;
+  background:#16a6c7;
+  color:#fff!important;
+  font-size:.54rem!important;
+  font-weight:900;
+  letter-spacing:.06em;
+}
+.map-capture-steps{
+  margin:9px 0 9px 18px;
+  padding:0;
+  color:#536b74;
+  font-size:.64rem;
+  line-height:1.48;
+}
+.map-capture-steps li{margin:2px 0}
+.map-capture-actions{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:6px;
+}
+.map-capture-actions button{
+  width:100%;
+  min-height:38px;
+  border:1px solid #cbd9de;
+  border-radius:8px;
+  background:#fff;
+  color:#315762;
+  font-size:.69rem;
+  font-weight:850;
+  cursor:pointer;
+}
+.map-capture-actions .capture-map-primary{
+  border-color:#1195b2;
+  background:linear-gradient(135deg,#16a6c7,#138ca7);
+  color:#fff;
+  box-shadow:0 6px 14px rgba(22,166,199,.16);
+}
+.map-capture-actions .capture-map-primary:hover{
+  background:linear-gradient(135deg,#1298b8,#107f98);
+}
+.map-capture-actions button:disabled{
+  opacity:.5;
+  cursor:not-allowed;
+}
+.map-capture-status{
+  margin-top:7px;
+  padding:8px 9px;
+  border-radius:8px;
+  background:#f4f8f9;
+  border-left:3px solid #9fb8c1;
+}
+.map-capture-status[data-state="working"]{
+  border-left-color:#dfa52c;
+  background:#fff9ec;
+  color:#76581d!important;
+}
+.map-capture-status[data-state="ok"]{
+  border-left-color:#20b88a;
+  background:#f1fbf7;
+  color:#356a58!important;
+}
+.map-capture-status[data-state="error"]{
+  border-left-color:#d85c59;
+  background:#fff5f4;
+  color:#814744!important;
+}
+.static-map-loader{
+  opacity:.92;
+}
+
+/* HIGROLAB V8.10.0 · SOLAR STUDIO MULTIBLOQUE */
+.solar-block-panel .block-panel-intro,.solar-block-panel .block-help{margin:0 0 10px;padding:9px 10px;border-radius:9px;background:#f3fbfa;border:1px solid #d5e9e6;color:#31474d;font-size:.68rem;line-height:1.45}.solar-block-panel .block-help{margin-top:10px;border-left:4px solid #00cbe8;background:#f2fcff}.solar-block-list{display:grid;gap:6px;margin:8px 0}.solar-block-item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;width:100%;padding:7px 8px;border:1px solid #dbe6e5;border-radius:9px;background:#fff;text-align:left;cursor:pointer}.solar-block-item:hover{border-color:#91d8d1;background:#f7fcfb}.solar-block-item.active{border-color:#00bda9;box-shadow:0 0 0 2px rgba(0,189,169,.11);background:#f0fcfa}.solar-block-code{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--block-color,#00cbe8);color:#102126;font-size:.73rem;font-weight:950}.solar-block-item b,.solar-block-item small{display:block}.solar-block-item b{color:#14282d;font-size:.72rem}.solar-block-item small{margin-top:2px;color:#496068;font-size:.59rem}.solar-block-item .block-state{padding:4px 6px;border-radius:999px;background:#eef3f3;color:#3b5158;font-size:.55rem;font-weight:850}.solar-block-item.closed .block-state{background:#eaffd8;color:#3b681d}.solar-block-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 10px}.solar-block-actions button{min-height:36px;border-radius:8px;border:1px solid #cbdcda;background:#fff;color:#173b3c;font-weight:850;cursor:pointer}.solar-block-actions #add-block{background:linear-gradient(135deg,#80e900,#34d6a0);border-color:#77d95d}.solar-block-actions #delete-block{background:#fff4f8;border-color:#f2c7d9;color:#8f2450}.active-block-editor{padding:10px;border:1px solid #dae5e4;border-radius:10px;background:#fbfdfd}.active-block-title{display:flex;align-items:center;gap:8px;margin-bottom:8px}.active-block-title span{display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:#00cbe8;color:#102126;font-weight:950}.active-block-title strong{font-size:.78rem}.block-metrics{margin-top:10px}.block-metrics>div:nth-child(1){border-top:4px solid #ff2f8a}.block-metrics>div:nth-child(2){border-top:4px solid #00cbe8}.block-metrics>div:nth-child(3){border-top:4px solid #80e900}.facade-sun-card .block-badge{display:inline-flex;margin-left:5px;padding:2px 5px;border-radius:999px;background:#e8f5f3;color:#24514d;font-size:.52rem;font-weight:900}.sun-block-heading{grid-column:1/-1;display:flex;align-items:center;gap:8px;margin-top:8px;padding:7px 9px;border-left:5px solid var(--block-color,#00cbe8);border-radius:8px;background:#f7faf9}.sun-block-heading b{font-size:.72rem;color:#183137}.sun-block-heading span{font-size:.6rem;color:#546a70}@media(max-width:650px){.solar-block-actions{grid-template-columns:1fr}}

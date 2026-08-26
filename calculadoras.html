@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>HIGROLAB · Herramientas</title>
+<link href="styles.css" rel="stylesheet"/>
+<meta content="strict-origin-when-cross-origin" name="referrer"/>
+<link rel="stylesheet" href="assets/higrolab-light-ui.css">
+<link rel="stylesheet" href="assets/higrolab-compact.css">
+<link rel="stylesheet" href="assets/higrolab-v882.css">
+<link rel="stylesheet" href="assets/higrolab-japandi.css">
+<link rel="stylesheet" href="assets/higrolab-petroleum-white.css">
+<!-- HIGROLAB V8.8.5 FINAL VIVID -->
+<!-- HIGROLAB V8.9.10 -->
+<!-- HIGROLAB V8.9.12 PUBLICA -->
+<!-- HIGROLAB V8.9.13 · PUBLICA FINAL -->
+</head>
+<body class="hl-ui hl-tools hl-compact-v881 hl-v882 hl-japandi hl-petroleum-white">
+
+<header class="top">
+<div class="wrap nav">
+    <a class="brand hl-brand" href="index.html"><span class="brand-icon"></span><span class="hl-brand-copy"><span>HIGRO<em>LAB</em></span><small>BUILDING SCIENCE</small></span></a>
+    <nav class="navlinks">
+      <a href="index.html"><span class="hl-nav-dot hl-dot-home"></span>Inicio</a>
+      <a class="active" href="calculadoras.html"><span class="hl-nav-dot hl-dot-tools"></span>Herramientas</a>
+      <a href="zona-interactiva.html"><span class="hl-nav-dot hl-dot-zone"></span>Zona interactiva</a>
+    </nav><a class="hl-nav-solar" href="simulador-solar.html"><span class="hl-nav-sun">☀</span><span class="hl-nav-solar-label">Solar Studio</span></a>
+  </div>
+  <div class="wrap hero">
+    <div class="eyebrow">Suite técnica interactiva</div>
+    <h1>Herramientas HIGROLAB</h1>
+    <p>Herramientas para humedad, condensación, envolvente térmica, ventilación y análisis solar.</p>
+  </div>
+</header>
+
+<main class="wrap main">
+<section class="card">
+
+  <div class="category" id="humedad">
+    <div class="category-head">
+      <div><p class="kicker">Humedad y condensación</p><h2>Diagnóstico higrotérmico</h2></div>
+      <p>Desde mediciones simples hasta análisis de humedad superficial y ventilación.</p>
+    </div>
+    <div class="cards-4">
+      <article class="tool-card">
+        <div class="tool-visual"><div class="tool-icon">Td</div></div>
+        <div class="tool-body">
+          <h3>Punto de rocío con T° de muro</h3>
+          <p>Evalúa condensación usando temperatura superficial medida, HR y temperatura interior.</p>
+          <div class="tool-meta"><span class="tool-tag">Terreno</span></div>
+          <a class="btn btn-dark" href="calculadora-rocio.html">Abrir</a>
+        </div>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-visual"><div class="tool-icon">Tc</div></div>
+        <div class="tool-body">
+          <h3>Riesgo sin T° de muro</h3>
+          <p>Calcula temperaturas superficiales críticas y explora un simulador de superficie.</p>
+          <div class="tool-meta"><span class="tool-tag">Umbrales</span></div>
+          <a class="btn btn-dark" href="calculadora-sin-muro.html">Abrir</a>
+        </div>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-visual"><div class="tool-icon">φsi</div></div>
+        <div class="tool-body">
+          <h3>Riesgo de humedad superficial</h3>
+          <p>Analiza temperatura superficial, HR, punto de rocío, muro multicapa y margen de condensación.</p>
+          <div class="tool-meta"><span class="tool-tag new">Interactiva</span></div>
+          <a class="btn btn-dark" href="riesgo-moho.html">Abrir</a>
+        </div>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-visual"><div class="tool-icon">ACH</div></div>
+        <div class="tool-body">
+          <h3>Ventilación y humedad</h3>
+          <p>Caudal, ACH, fuentes de vapor, renovación de aire y humedad de equilibrio.</p>
+          <div class="tool-meta"><span class="tool-tag new">Interactiva</span></div>
+          <a class="btn btn-dark" href="ventilacion-humedad.html">Abrir</a>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="category" id="envolvente">
+    <div class="category-head">
+      <div><p class="kicker">Envolvente térmica</p><h2>Muros, U y pérdidas</h2></div>
+      <p>Construye soluciones, compara aislación y analiza pérdidas de calor.</p>
+    </div>
+    <div class="cards-4">
+      <article class="tool-card">
+        <div class="tool-visual"><div class="tool-icon">U</div></div>
+        <div class="tool-body">
+          <h3>Simulador de muro + U</h3>
+          <p>Capas, R/U, entramados, temperatura superficial, aislantes, zonas térmicas y comparación de mejoras.</p>
+          <div class="tool-meta"><span class="tool-tag new">Avanzada</span></div>
+          <a class="btn btn-dark" href="simulador-muro.html">Abrir</a>
+        </div>
+      </article>
+
+      <article class="tool-card">
+        <div class="tool-visual"><div class="tool-icon">Q</div></div>
+        <div class="tool-body">
+          <h3>Pérdidas térmicas</h3>
+          <p>Analiza muros, ventanas, puertas, techo, piso y ventilación para obtener pérdidas instantáneas.</p>
+          <div class="tool-meta"><span class="tool-tag new">Avanzada</span></div>
+          <a class="btn btn-dark" href="perdidas-termicas.html">Abrir</a>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="category">
+    <div class="category-head">
+      <div><p class="kicker">Simulación solar</p><h2>Solar Studio 3D</h2></div>
+      <p>Modelado, orientación, fachadas, cubierta, sombras y análisis diario.</p>
+    </div>
+    <div class="cards-4">
+      <article class="tool-card">
+        <div class="tool-visual"><div class="tool-icon">☀</div></div>
+        <div class="tool-body">
+          <h3>Simulador Solar 3D</h3>
+          <p>Dibuja una planta, calibra el norte, analiza fachadas y cubierta y exporta un informe técnico.</p>
+          <div class="tool-meta"><span class="tool-tag new">3D</span></div>
+          <a class="btn btn-dark" href="simulador-solar.html">Abrir</a>
+        </div>
+      </article>
+    </div>
+  </div>
+
+  <div class="public-review-note"><b>Alcance de uso</b><span>HIGROLAB es una suite independiente de apoyo técnico y educativo. Cada herramienta distingue cálculos físicos, referencias normativas y estimaciones. Los resultados no constituyen por sí solos una Calificación Energética de Vivienda ni una acreditación oficial MINVU.</span></div>
+</section>
+</main>
+
+<footer class="wrap footer">
+  <div>HIGROLAB · Herramientas interactivas para viviendas saludables y eficientes</div>
+  <div style="margin-top:10px;line-height:1.6">
+    © 2026 · Derechos reservados a Gonzalo Campos V.<br>
+    Constructor Civil · Evaluador CEV · Res. Ex. Acreditación 1336/2025<br>
+    <a href="mailto:gonzaloacv@gmail.com">gonzaloacv@gmail.com</a>
+  </div>
+<div class="public-scope-note">HIGROLAB es una herramienta independiente de apoyo técnico. No corresponde a una plataforma oficial MINVU ni constituye por sí sola una certificación CEV.</div></footer>
+
+<script src="assets/header-motion.js"></script>
+</body>
+</html>

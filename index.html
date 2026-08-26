@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width,initial-scale=1" name="viewport"/>
+<title>HIGROLAB · Ciencia de la vivienda</title>
+<meta name="description" content="Herramientas interactivas para humedad, condensación, envolvente térmica, ventilación, pérdidas térmicas y análisis solar 3D."/>
+<link href="styles.css" rel="stylesheet"/>
+<meta content="strict-origin-when-cross-origin" name="referrer"/>
+<link rel="stylesheet" href="assets/higrolab-light-ui.css">
+<link rel="stylesheet" href="assets/higrolab-compact.css">
+<link rel="stylesheet" href="assets/higrolab-v882.css">
+<link rel="stylesheet" href="assets/higrolab-japandi.css">
+<link rel="stylesheet" href="assets/higrolab-petroleum-white.css">
+<!-- HIGROLAB V8.8.5 FINAL VIVID -->
+<!-- HIGROLAB V8.9.10 -->
+<!-- HIGROLAB V8.9.12 PUBLICA -->
+<!-- HIGROLAB V8.9.13 · PUBLICA FINAL -->
+</head>
+<body class="hl-ui hl-home hl-compact-v881 hl-v882 hl-japandi hl-petroleum-white">
+
+<header class="top compact-top v882-top">
+  <div class="wrap nav compact-nav">
+    <a class="brand hl-brand" href="index.html" aria-label="HIGROLAB inicio">
+      <span class="brand-icon" aria-hidden="true"></span>
+      <span class="hl-brand-copy"><span>HIGRO<em>LAB</em></span><small>BUILDING SCIENCE</small></span>
+    </a>
+
+    <nav class="navlinks compact-navlinks" aria-label="Navegación principal">
+      <a class="active" href="index.html"><span class="hl-nav-dot hl-dot-home"></span>Inicio</a>
+      <a href="calculadoras.html"><span class="hl-nav-dot hl-dot-tools"></span>Herramientas</a>
+      <a href="zona-interactiva.html"><span class="hl-nav-dot hl-dot-zone"></span>Zona interactiva</a>
+    </nav>
+
+    <a class="hl-nav-solar compact-solar-link" href="simulador-solar.html">
+      <span class="hl-nav-sun" aria-hidden="true">☀</span>
+      <span class="hl-nav-solar-label">Solar Studio</span>
+    </a>
+  </div>
+
+  <section class="wrap compact-hero v882-hero" aria-labelledby="v882-hero-title">
+    <div class="compact-hero-copy v882-hero-copy">
+      <p class="compact-eyebrow">BUILDING SCIENCE · FÍSICA DE LA VIVIENDA</p>
+      <h1 id="v882-hero-title">Entiende tu vivienda.<br><span>Decide con datos.</span></h1>
+      <p>Analiza humedad, envolvente térmica, ventilación, pérdidas y asoleamiento desde herramientas visuales diseñadas para explorar y comparar.</p>
+
+      <div class="compact-actions">
+        <a class="compact-btn compact-btn-primary" href="calculadoras.html">Explorar herramientas</a>
+        <a class="compact-btn compact-btn-secondary" href="simulador-solar.html">Abrir Solar Studio 3D</a>
+      </div>
+
+      <nav class="v882-quick-tags" aria-label="Accesos directos">
+        <a class="tag-water" href="calculadoras.html#humedad">Humedad</a>
+        <a class="tag-envelope" href="simulador-muro.html">Envolvente</a>
+        <a class="tag-vent" href="ventilacion-humedad.html">Ventilación</a>
+        <a class="tag-loss" href="perdidas-termicas.html">Pérdidas</a>
+        <a class="tag-solar" href="simulador-solar.html">Solar 3D</a>
+        <a class="tag-zone" href="zona-interactiva.html">Interactiva</a>
+      </nav>
+    </div>
+
+    <div class="v882-solar-stage" aria-label="Mini edificio con trayectoria solar animada">
+      <div class="v882-stage-head">
+        <span>SOLAR STUDY / VIVIENDA</span>
+        <span class="v882-stage-state"><i></i>TRAYECTORIA ACTIVA</span>
+      </div>
+
+      <svg class="v882-stage-svg" viewBox="0 0 620 320" role="img" aria-label="Edificio residencial contemporáneo y sol recorriendo una órbita">
+        <defs>
+          <linearGradient id="v882Sky" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#EAF8F6"/>
+            <stop offset="100%" stop-color="#FFFFFF"/>
+          </linearGradient>
+          <linearGradient id="v882Glass" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#5DB6B0"/>
+            <stop offset="55%" stop-color="#2C8F89"/>
+            <stop offset="100%" stop-color="#135E5A"/>
+          </linearGradient>
+          <linearGradient id="v882Glass2" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0%" stop-color="#8FD0CC"/>
+            <stop offset="100%" stop-color="#4AA49F"/>
+          </linearGradient>
+          <radialGradient id="v882SunGlow">
+            <stop offset="0%" stop-color="#FFF1A8" stop-opacity=".95"/>
+            <stop offset="42%" stop-color="#F4C84B" stop-opacity=".65"/>
+            <stop offset="100%" stop-color="#F4C84B" stop-opacity="0"/>
+          </radialGradient>
+          <filter id="v882SoftShadow" x="-30%" y="-30%" width="160%" height="180%">
+            <feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#173F43" flood-opacity=".16"/>
+          </filter>
+          <filter id="v882SunBlur" x="-300%" y="-300%" width="700%" height="700%">
+            <feGaussianBlur stdDeviation="6"/>
+          </filter>
+        </defs>
+
+        <rect width="620" height="320" rx="26" fill="url(#v882Sky)"/>
+
+        <!-- technical background -->
+        <g opacity=".34" stroke="#A6C9C7" stroke-width="1">
+          <path d="M26 252 H592"/>
+          <path d="M61 282 H560"/>
+          <path d="M100 49 V283"/>
+          <path d="M520 55 V282"/>
+        </g>
+
+        <!-- real closed orbital path -->
+        <path id="v882OrbitPath"
+              d="M83,190 C126,46 454,25 536,168 C466,276 155,279 83,190"
+              fill="none" stroke="#42A69F" stroke-width="1.6" stroke-dasharray="6 8" opacity=".72"/>
+
+        <!-- sun actually moves along the full path -->
+        <g>
+          <circle r="31" fill="url(#v882SunGlow)" filter="url(#v882SunBlur)" opacity=".62">
+            <animateMotion dur="8s" repeatCount="indefinite"
+              path="M83,190 C126,46 454,25 536,168 C466,276 155,279 83,190"/>
+          </circle>
+          <circle r="11" fill="#FFD14A" stroke="#ffffff" stroke-width="3">
+            <animateMotion dur="8s" repeatCount="indefinite"
+              path="M83,190 C126,46 454,25 536,168 C466,276 155,279 83,190"/>
+          </circle>
+        </g>
+
+        <!-- moving projected shadow -->
+        <ellipse cx="320" cy="263" rx="154" ry="23" fill="#365E61" opacity=".12">
+          <animate attributeName="cx" values="346;284;333;346" dur="8s" repeatCount="indefinite"/>
+          <animate attributeName="rx" values="128;169;138;128" dur="8s" repeatCount="indefinite"/>
+        </ellipse>
+
+        <!-- site platform -->
+        <polygon points="116,241 225,188 473,213 392,281 155,280"
+                 fill="#ffffff" opacity=".76" stroke="#D9E9E7" stroke-width="1.2"/>
+
+        <!-- contemporary two-storey residential building -->
+        <g filter="url(#v882SoftShadow)">
+          <!-- lower floor -->
+          <rect x="184" y="162" width="235" height="91" rx="3" fill="#fbfdff"/>
+          <polygon points="419,162 473,189 473,253 419,253" fill="#E6F0EF"/>
+
+          <!-- upper volume -->
+          <rect x="224" y="102" width="171" height="72" rx="3" fill="#ffffff"/>
+          <polygon points="395,102 441,125 441,174 395,174" fill="#E6F0EF"/>
+
+          <!-- flat roof slabs -->
+          <rect x="211" y="94" width="196" height="10" rx="3" fill="#DCE8E7"/>
+          <polygon points="407,94 450,115 440,125 395,103" fill="#C5DAD8"/>
+          <rect x="169" y="154" width="265" height="10" rx="3" fill="#DCE8E7"/>
+
+          <!-- upper glazing -->
+          <rect x="239" y="116" width="63" height="45" rx="2" fill="url(#v882Glass)"/>
+          <rect x="310" y="116" width="68" height="45" rx="2" fill="url(#v882Glass2)"/>
+          <line x1="270" y1="116" x2="270" y2="161" stroke="#d9edf8" stroke-width="2"/>
+          <line x1="344" y1="116" x2="344" y2="161" stroke="#d9edf8" stroke-width="2"/>
+
+          <!-- ground floor glazing -->
+          <rect x="201" y="181" width="86" height="55" rx="2" fill="url(#v882Glass2)"/>
+          <rect x="298" y="181" width="68" height="55" rx="2" fill="url(#v882Glass)"/>
+          <rect x="376" y="181" width="27" height="72" rx="2" fill="#174F53"/>
+          <line x1="244" y1="181" x2="244" y2="236" stroke="#EFF9F8" stroke-width="2"/>
+          <line x1="332" y1="181" x2="332" y2="236" stroke="#EFF9F8" stroke-width="2"/>
+
+          <!-- balcony -->
+          <rect x="219" y="167" width="182" height="7" rx="2" fill="#cbd9e4"/>
+          <line x1="232" y1="174" x2="232" y2="185" stroke="#aec3d3" stroke-width="2"/>
+          <line x1="389" y1="174" x2="389" y2="185" stroke="#aec3d3" stroke-width="2"/>
+
+          <!-- entrance canopy -->
+          <rect x="366" y="174" width="55" height="6" rx="2" fill="#B7D0CE"/>
+
+          <!-- small side glazing -->
+          <polygon points="432,188 458,199 458,224 432,218" fill="#69B7B1"/>
+        </g>
+
+        <!-- minimal landscaping -->
+        <g>
+          <rect x="151" y="228" width="6" height="29" rx="3" fill="#637A67"/>
+          <circle cx="154" cy="222" r="15" fill="#78BD94"/>
+          <rect x="488" y="233" width="5" height="25" rx="3" fill="#637A67"/>
+          <circle cx="490" cy="228" r="13" fill="#84C69E"/>
+        </g>
+
+        <!-- north marker -->
+        <g transform="translate(37 236)">
+          <circle cx="22" cy="22" r="20" fill="#fff" opacity=".94" stroke="#B9CDCB"/>
+          <path d="M22 33 V10" stroke="#0F1719" stroke-width="2"/>
+          <path d="M22 8 L17 16 H27 Z" fill="#0F1719"/>
+          <text x="22" y="4" text-anchor="middle" font-size="10" font-weight="900" fill="#0F1719">N</text>
+        </g>
+
+        <g font-family="Inter,system-ui,sans-serif" font-size="10" font-weight="800" fill="#173A3D">
+          <text x="27" y="31">TRAYECTORIA SOLAR</text>
+          <text x="446" y="297">ORIENTACIÓN · SOMBRAS</text>
+        </g>
+      </svg>
+
+      <div class="v882-stage-foot">
+        <span>Vivienda</span>
+        <span>Recorrido solar</span>
+        <span>Orientación</span>
+        <a href="simulador-solar.html">Abrir estudio →</a>
+      </div>
+    </div>
+  </section>
+</header>
+
+<main class="wrap compact-home-main v882-home-main">
+  <section class="compact-tools-section" aria-labelledby="compact-tools-title">
+    <div class="compact-section-head v882-section-head">
+      <div>
+        <p>HERRAMIENTAS PRINCIPALES</p>
+        <h2 id="compact-tools-title">Explora HIGROLAB</h2>
+      </div>
+      <a href="calculadoras.html">Ver todas →</a>
+    </div>
+
+    <div class="compact-module-grid v882-module-grid">
+      <article class="compact-module-card module-humidity">
+        <div class="compact-module-cover"><span>Td</span><div class="mini-droplet"></div></div>
+        <div class="compact-module-copy"><small>HUMEDAD</small><h3>Humedad y condensación</h3><p>Punto de rocío, superficie fría y riesgo preventivo.</p><a href="calculadoras.html#humedad">Abrir área →</a></div>
+      </article>
+
+      <article class="compact-module-card module-envelope">
+        <div class="compact-module-cover"><span>U</span><div class="mini-wall"><i></i><i></i><i></i><i></i></div></div>
+        <div class="compact-module-copy"><small>ENVOLVENTE</small><h3>Simulador de muro</h3><p>Capas, resistencias, U y comparación de aislación.</p><a href="simulador-muro.html">Abrir →</a></div>
+      </article>
+
+      <article class="compact-module-card module-solar">
+        <div class="compact-module-cover"><span>☀</span><div class="mini-orbit"></div></div>
+        <div class="compact-module-copy"><small>SOLAR</small><h3>Solar Studio 3D</h3><p>Planta, orientación, fachadas, cubierta y sombras.</p><a href="simulador-solar.html">Abrir →</a></div>
+      </article>
+
+      <article class="compact-module-card module-vent">
+        <div class="compact-module-cover"><span>ACH</span><div class="mini-air"><i></i><i></i><i></i></div></div>
+        <div class="compact-module-copy"><small>VENTILACIÓN</small><h3>Ventilación y humedad</h3><p>Renovación de aire, vapor y humedad interior.</p><a href="ventilacion-humedad.html">Abrir →</a></div>
+      </article>
+
+      <article class="compact-module-card module-loss">
+        <div class="compact-module-cover"><span>Q̇</span><div class="mini-bars"><i></i><i></i><i></i></div></div>
+        <div class="compact-module-copy"><small>TÉRMICA</small><h3>Pérdidas térmicas</h3><p>Muros, ventanas, techo, piso y ventilación.</p><a href="perdidas-termicas.html">Abrir →</a></div>
+      </article>
+
+      <article class="compact-module-card module-zone">
+        <div class="compact-module-cover"><span>+</span><div class="mini-nodes"><i></i><i></i><i></i></div></div>
+        <div class="compact-module-copy"><small>EXPLORAR</small><h3>Zona interactiva</h3><p>Fenómenos de la vivienda explicados de forma visual.</p><a href="zona-interactiva.html">Entrar →</a></div>
+      </article>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap footer">
+  <div>HIGROLAB · Conocimiento técnico para viviendas saludables</div>
+  <div style="margin-top:10px;line-height:1.6">
+    © 2026 · Derechos reservados a Gonzalo Campos V.<br>
+    Constructor Civil · Evaluador CEV · Res. Ex. Acreditación 1336/2025<br>
+    <a href="mailto:gonzaloacv@gmail.com">gonzaloacv@gmail.com</a>
+  </div>
+<div class="public-scope-note">HIGROLAB es una herramienta independiente de apoyo técnico. No corresponde a una plataforma oficial MINVU ni constituye por sí sola una certificación CEV.</div></footer>
+
+<script src="assets/header-motion.js"></script>
+</body>
+</html>

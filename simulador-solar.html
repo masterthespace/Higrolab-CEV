@@ -1,0 +1,170 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HIGROLAB · Solar Studio 3D</title><link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="assets/solar-studio.css"><meta name="referrer" content="strict-origin-when-cross-origin"><link rel="stylesheet" href="assets/higrolab-light-ui.css">
+<link rel="stylesheet" href="assets/higrolab-compact.css">
+<link rel="stylesheet" href="assets/higrolab-v882.css">
+<link rel="stylesheet" href="assets/higrolab-japandi.css">
+<link rel="stylesheet" href="assets/higrolab-petroleum-white.css">
+<!-- HIGROLAB V8.8.5 FINAL VIVID -->
+<!-- HIGROLAB V8.9.10 -->
+<!-- HIGROLAB V8.9.12 PUBLICA -->
+<!-- HIGROLAB V8.9.13 · PUBLICA FINAL -->
+<!-- HIGROLAB V8.10.0 · SOLAR MULTIBLOQUE -->
+</head><body class="hl-ui hl-solar hl-compact-v881 hl-v882 hl-japandi hl-petroleum-white">
+<header class="top">
+<div class="wrap nav"><a class="brand hl-brand" href="index.html"><span class="brand-icon"></span><span class="hl-brand-copy"><span>HIGRO<em>LAB</em></span><small>BUILDING SCIENCE</small></span></a><div class="nav-actions"><button class="nav-back-btn" type="button" data-higrolab-back aria-label="Volver a la página anterior"><span aria-hidden="true">←</span> Atrás</button><nav class="navlinks"><a href="index.html"><span class="hl-nav-dot hl-dot-home"></span>Inicio</a><a class="active" href="calculadoras.html"><span class="hl-nav-dot hl-dot-tools"></span>Herramientas</a><a href="zona-interactiva.html"><span class="hl-nav-dot hl-dot-zone"></span>Zona interactiva</a></nav><a class="hl-nav-solar current" href="simulador-solar.html"><span class="hl-nav-sun">☀</span><span class="hl-nav-solar-label">Solar Studio</span></a></div></div><div class="wrap hero"><div class="eyebrow">Análisis solar 3D · Vivienda</div><h1>Simulador Solar Avanzado de Vivienda</h1><p>Editor de planta tipo CAD + modelo WebGL 3D fiel + orientación geográfica + sombras solares.</p></div></header>
+<main class="studio">
+<section class="studio-topbar"><div class="segmented"><button class="tab active" data-view="plan">PLANTA</button><button class="tab" data-view="model">3D</button><button class="tab" data-view="solar">ANÁLISIS SOLAR</button></div><div class="project-meta"><span id="status-pill">Cargando módulo…</span><button id="reset-project">Nuevo</button></div></section>
+<section class="workspace">
+<aside class="toolrail"><button data-tool="select" class="active" title="Seleccionar">↖<span>Seleccionar</span></button><button data-tool="wall" title="Dibujar perímetro">⌁<span>Perímetro</span></button><button data-tool="measure" title="Medir / calibrar">↔<span>Calibrar</span></button><button data-tool="north" title="Definir norte">N↑<span>Norte</span></button><button id="undo" title="Deshacer">↶<span>Deshacer</span></button><button id="fit" title="Ajustar vista">⌗<span>Ajustar</span></button></aside>
+<div class="viewport-wrap">
+<div id="plan-view" class="viewport active"><img id="google-plan-reference" class="plan-map-reference" alt="" aria-hidden="true"><canvas id="cad"></canvas><div class="hud top-left"><strong>PLANTA</strong><span id="cad-hint">Carga una imagen y calibra una distancia conocida.</span></div><div class="hud bottom-left"><span>Rueda: zoom · botón central/derecho: desplazar · clic: dibujar · mantener clic sobre vértice: mover</span></div></div>
+<div id="model-view" class="viewport"><div id="three-stage"></div><div id="labels-3d" class="facade-label-layer"></div><div id="scale-3d-hud" class="model-scale-hud">Cuadrícula: 1 m</div><div id="scale-warning-3d" class="scale-warning hidden">ESCALA DE PLANTA NO CALIBRADA</div><div class="hud top-left model-hint"><strong>MODELO 3D</strong><span>Haz clic en una fachada o vértice para inspeccionarlo.</span></div><div class="viewcube"><button data-cam="top">TOP</button><div><button data-cam="west">O</button><button data-cam="iso">3D</button><button data-cam="east">E</button></div><button data-cam="north">N</button></div><div class="hud bottom-left"><span>Izquierdo: orbitar · rueda: zoom · derecho: desplazar</span></div></div>
+<div id="solar-view" class="viewport"><div id="three-solar"></div><div id="labels-solar" class="facade-label-layer"></div><div id="scale-solar-hud" class="model-scale-hud">Cuadrícula: 1 m</div><div id="scale-warning-solar" class="scale-warning hidden">ESCALA DE PLANTA NO CALIBRADA</div><div class="solar-legend"><span><i class="dot sun"></i> Sol actual</span><span><i class="line path"></i> Trayectoria diaria</span><span><i class="swatch selected"></i> Fachada seleccionada</span></div><div class="solar-time"><button id="play">▶</button><input id="time" type="range" min="300" max="1260" step="5" value="720"><strong id="time-out">12:00</strong></div><div class="hud top-left solar-readout"><strong id="sun-title">Sol</strong><span id="sun-data">—</span></div></div>
+</div>
+<aside class="inspector">
+<div class="panel"><h3>EMPLAZAMIENTO</h3><label>Región<select id="region-select"></select></label><label>Comuna<select id="commune-select"></select></label><label>Coordenadas Google Maps<input id="coords" placeholder="33°35'46.9&quot;S 70°52'32.2&quot;W"></label><div class="grid2"><label>Latitud<input id="lat" type="number" step=".000001" value="-33.596361"></label><label>Longitud<input id="lon" type="number" step=".000001" value="-70.875611"></label></div><div class="grid2"><label>Fecha<input id="date" type="date"></label><label>UTC<select id="tz"><option>-3</option><option selected>-4</option><option>-5</option><option>-6</option></select></label></div></div>
+<div class="panel"><h3>REFERENCIA SATELITAL</h3>
+<div class="reference-tabs" role="tablist" aria-label="Tipo de referencia satelital">
+  <button class="reference-tab active" id="reference-image-tab" type="button" data-reference-mode="image" role="tab" aria-selected="true">JPG / PNG</button>
+  <button class="reference-tab" id="reference-map-tab" type="button" data-reference-mode="map" role="tab" aria-selected="false">Google Maps</button>
+</div>
+
+<div class="reference-pane active" id="reference-image-pane" data-reference-pane="image">
+  <label class="upload">Cargar JPG / PNG<input id="image-file" type="file" accept="image/*"></label>
+  <div class="image-actions"><button id="clear-image" type="button" disabled>Eliminar imagen de fondo</button></div>
+  <div class="mini image-help">Elimina solo la imagen satelital. Conserva la planta dibujada, la calibración, el Norte y el modelo 3D.</div>
+</div>
+
+<div class="reference-pane" id="reference-map-pane" data-reference-pane="map">
+  <div class="solar-google-map">
+    <div class="solar-google-map-head">
+      <span>Ubicación del emplazamiento</span>
+      <span id="solar-map-coords">—</span>
+    </div>
+    <iframe
+      id="solar-google-map-frame"
+      title="Google Maps del emplazamiento"
+      loading="lazy"
+      referrerpolicy="no-referrer-when-downgrade"
+      allowfullscreen
+      src="https://maps.google.com/maps?q=-33.596361,-70.875611&amp;z=17&amp;output=embed">
+    </iframe>
+  </div>
+  <div class="image-actions map-actions">
+    <button id="update-google-map" type="button">Actualizar mapa</button>
+    <a id="open-google-map" class="map-link-button" href="https://www.google.com/maps?q=-33.596361,-70.875611" target="_blank" rel="noopener noreferrer">Abrir Google Maps ↗</a>
+  </div>
+
+  <div class="map-capture-card">
+    <div class="map-capture-heading">
+      <div>
+        <b>Capturar este mapa para dibujar</b>
+        <span>Sin API key · usa la captura de pantalla autorizada por el navegador.</span>
+      </div>
+      <span class="map-capture-badge">RECOMENDADO</span>
+    </div>
+
+    <ol class="map-capture-steps">
+      <li>Ajusta el mapa hasta dejar visible el terreno.</li>
+      <li>Pulsa <b>Capturar mapa</b>.</li>
+      <li>En el diálogo del navegador elige <b>Esta pestaña</b> y luego Compartir.</li>
+    </ol>
+
+    <div class="map-capture-actions">
+      <button id="capture-google-map" class="capture-map-primary" type="button">Capturar mapa visible</button>
+      <button id="clear-captured-map" type="button" disabled>Quitar captura de PLANTA</button>
+    </div>
+
+    <div id="map-capture-status" class="mini map-capture-status">
+      HIGROLAB recortará automáticamente solo el recuadro de Google Maps y lo colocará bajo el canvas de PLANTA.
+    </div>
+  </div>
+
+  <div class="mini image-help">El mapa usa las coordenadas del bloque Emplazamiento. Puedes cambiar Región/Comuna o escribir latitud y longitud y luego actualizar.</div>
+
+  <div class="static-map-loader">
+    <div class="static-map-title">
+      <b>Método alternativo · Google Static Maps API</b>
+      <span>Opcional. Úsalo solo si prefieres generar la referencia mediante una API key de Google.</span>
+    </div>
+
+    <label>Google Maps API key
+      <input id="static-map-key" type="password" autocomplete="off" placeholder="AIza…">
+    </label>
+
+    <div class="grid2">
+      <label>Zoom
+        <select id="static-map-zoom">
+          <option>17</option>
+          <option selected>18</option>
+          <option>19</option>
+          <option>20</option>
+        </select>
+      </label>
+      <label>Tipo
+        <select id="static-map-type">
+          <option value="satellite">Satélite</option>
+          <option value="hybrid" selected>Híbrido</option>
+          <option value="roadmap">Mapa</option>
+        </select>
+      </label>
+    </div>
+
+    <label class="static-key-memory"><input id="remember-static-key" type="checkbox"> Recordar esta clave solo en este navegador</label>
+
+    <div class="static-map-actions">
+      <button id="load-static-map-plan" type="button">Cargar referencia en PLANTA</button>
+      <button id="clear-static-map-plan" type="button" disabled>Quitar referencia del plano</button>
+    </div>
+
+    <div class="mini static-map-status" id="static-map-status">Requiere Maps Static API habilitada en tu proyecto de Google Cloud. La imagen se usa como fondo visual para trazar; la geometría y la calibración siguen siendo de HIGROLAB.</div>
+  </div>
+</div>
+
+<label>Distancia de calibración [m]<input id="cal-distance" type="number" min=".1" step=".01" value="10"></label>
+<div class="mini" id="scale-info">Sin calibrar</div></div>
+<div class="panel solar-block-panel"><h3>BLOQUES DEL CONJUNTO</h3><div class="block-panel-intro">Modela una vivienda por volúmenes: puedes unir bloques de distintas alturas o dibujar recintos separados, como un quincho. Cada bloque conserva su propia altura.</div><div id="block-list" class="solar-block-list"></div><div class="solar-block-actions"><button id="add-block" type="button">+ Nuevo bloque</button><button id="delete-block" type="button">Eliminar bloque</button></div><div class="active-block-editor"><div class="active-block-title"><span id="active-block-code">A</span><strong>Bloque activo</strong></div><label>Nombre<input id="block-name" type="text" value="Bloque A" maxlength="40"></label><label>Altura del bloque [m]<input id="wall-height" type="number" min=".2" step=".1" value="2.4"></label><label>Azimut adicional del bloque [°]<input id="building-az" type="number" min="-359" max="359" step="1" value="0"></label><label class="switch"><input id="snap90" type="checkbox" checked> Snap ortogonal 90°</label></div><div class="block-help"><b>Mover puntos:</b> al dibujar, mantén presionado el botón izquierdo sobre un vértice —incluido el recién creado— y arrástralo. No se agrega otro punto.</div><div class="metrics block-metrics"><div><span>Área total</span><strong id="area-out">—</strong></div><div><span>Perímetro total</span><strong id="perim-out">—</strong></div><div><span>Fachadas</span><strong id="faces-out">—</strong></div></div></div>
+<div class="panel" id="selection-panel"><h3>SELECCIÓN</h3><div class="empty">Selecciona un vértice o una fachada.</div></div>
+</aside>
+</section>
+<section class="sun-dashboard" id="sun-dashboard">
+  <div class="sun-dashboard-head">
+    <div>
+      <span class="dash-kicker">ANÁLISIS DIARIO</span>
+      <h2>Asoleamiento de fachadas y cubierta</h2>
+      <p>Exposición de sol directo para todas las fachadas y cubiertas del conjunto. El cálculo considera orientación, trayectoria solar y sombras entre los propios bloques; no incorpora edificios vecinos, árboles ni topografía externa.</p>
+    </div>
+    <div class="dash-summary">
+      <span id="daylight-out">—</span>
+      <small>duración solar del día</small>
+    </div>
+  </div>
+  <div id="sun-hours-grid" class="sun-hours-grid">
+    <div class="sun-empty">Dibuja y cierra una planta para obtener el análisis diario de cada fachada.</div>
+  </div>
+  <div class="sun-selected" id="sun-selected">
+    <div>
+      <span class="dash-kicker">FACHADA SELECCIONADA</span>
+      <strong id="selected-facade-name">Ninguna</strong>
+      <p id="selected-facade-detail">Haz clic sobre una fachada del modelo 3D o del análisis solar.</p>
+    </div>
+    <div class="selected-metrics">
+      <div><span>Azimut</span><strong id="selected-az">—</strong></div>
+      <div><span>Sol directo</span><strong id="selected-hours">—</strong></div>
+      <div><span>Primer sol</span><strong id="selected-first">—</strong></div>
+      <div><span>Último sol</span><strong id="selected-last">—</strong></div>
+    </div>
+    <div class="selected-timeline">
+      <div class="timeline-scale"><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span></div>
+      <div id="selected-track" class="sun-track large"></div>
+    </div>
+  </div>
+</section>
+</main><script src="assets/comunas-chile.js"></script><script src="assets/reportes.js"></script><script type="module" src="assets/solar-studio.js"></script>
+<footer class="wrap footer"><div style="margin-top:8px;line-height:1.55">
+© 2026 · Derechos reservados a Gonzalo Campos V. · Constructor Civil · Evaluador CEV · Res. Ex. Acreditación 1336/2025<br>
+<a href="mailto:gonzaloacv@gmail.com">gonzaloacv@gmail.com</a>
+</div><div class="public-scope-note">HIGROLAB es una herramienta independiente de apoyo técnico. No corresponde a una plataforma oficial MINVU ni constituye por sí sola una certificación CEV.</div></footer>
+<script src="assets/navigation.js"></script>
+<script src="assets/header-motion.js"></script>
+</body></html>
