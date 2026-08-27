@@ -114,15 +114,7 @@ function polygonData(block=activeBlock()){if(!block?.closed||block.pts.length<3)
 function areaPerim(block=activeBlock()){const p=polygonData(block);if(!p)return{a:0,l:0};let a=0,l=0;for(let i=0;i<p.length;i++){const q=p[(i+1)%p.length];a+=p[i].x*q.z-q.x*p[i].z;l+=Math.hypot(q.x-p[i].x,q.z-p[i].z)}return{a:Math.abs(a)/2,l}}
 function renderBlockList(){const root=$('block-list');if(!root)return;root.innerHTML=S.blocks.map((b,i)=>{const m=areaPerim(b),code=blockCode(i),color=BLOCK_COLORS[i%BLOCK_COLORS.length];return `<button class="solar-block-item ${i===S.activeBlock?'active':''} ${b.closed?'closed':''}" data-block-index="${i}" type="button" style="--block-color:${color}"><span class="solar-block-code">${code}</span><span><b>${b.name||`Bloque ${code}`}</b><small>${Number(b.height||2.4).toFixed(1).replace('.',',')} m · ${m.a?m.a.toFixed(1).replace('.',',')+' m²':'sin cerrar'}</small></span><span class="block-state">${b.closed?'CERRADO':`${b.pts.length} PTOS`}</span></button>`}).join('');root.querySelectorAll('[data-block-index]').forEach(btn=>btn.addEventListener('click',()=>setActiveBlock(+btn.dataset.blockIndex)))}
 function syncBlockEditor(){const b=activeBlock(),code=blockCode(S.activeBlock);if($('active-block-code')){$('active-block-code').textContent=code;$('active-block-code').style.background=BLOCK_COLORS[S.activeBlock%BLOCK_COLORS.length]}if($('block-name'))$('block-name').value=b.name||`Bloque ${code}`;if($('wall-height'))$('wall-height').value=Number(b.height||2.4);if($('building-az'))$('building-az').value=Number(b.az||0);if($('delete-block'))$('delete-block').disabled=S.blocks.length<=1}
-function setActiveBlock(index,rebuild=true,preserveSelection=false){
-  if(index<0||index>=S.blocks.length)return;
-  S.activeBlock=index;
-  if(!preserveSelection){
-    SEL.type=null;SEL.index=null;SEL.blockIndex=index
-  }
-  syncBlockEditor();renderBlockList();updateMetrics();drawCAD();
-  if(rebuild)rebuild3D()
-}
+function setActiveBlock(index,rebuild=true){if(index<0||index>=S.blocks.length)return;S.activeBlock=index;SEL.type=null;SEL.index=null;SEL.blockIndex=index;syncBlockEditor();renderBlockList();updateMetrics();drawCAD();if(rebuild)rebuild3D()}
 function addBlock(){const i=S.blocks.length,code=blockCode(i),h=Number(activeBlock()?.height||2.4);S.blocks.push({id:code,name:`Bloque ${code}`,pts:[],closed:false,height:h,az:0});setActiveBlock(i,false);setTool('wall');updateMetrics();drawCAD();rebuild3D();$('cad-hint').textContent=`Dibuja ${S.blocks[i].name}. Puede estar unido o separado del resto.`}
 function deleteActiveBlock(){if(S.blocks.length<=1){const b=activeBlock();b.pts=[];b.closed=false;updateMetrics();drawCAD();rebuild3D();return}S.blocks.splice(S.activeBlock,1);S.activeBlock=Math.max(0,Math.min(S.activeBlock,S.blocks.length-1));S.blocks.forEach((b,i)=>b.id=blockCode(i));setActiveBlock(S.activeBlock,false);rebuild3D()}
 function updateMetrics(){const closed=S.blocks.filter(b=>b.closed&&b.pts.length>=3),t=closed.reduce((a,b)=>{const m=areaPerim(b);a.a+=m.a;a.l+=m.l;a.f+=b.pts.length;return a},{a:0,l:0,f:0});$('area-out').textContent=t.a?t.a.toFixed(1)+' m²':'—';$('perim-out').textContent=t.l?t.l.toFixed(1)+' m':'—';$('faces-out').textContent=t.f?String(t.f):'—';const b=activeBlock();$('status-pill').textContent=closed.length?`${closed.length} bloque${closed.length===1?'':'s'} · ${t.f} fachadas`:`${S.blocks.length} bloque${S.blocks.length===1?'':'s'} · ${b.pts.length} vértices en ${b.name}`;renderBlockList()}
@@ -199,98 +191,25 @@ function niceGridSize(maxPlan){
   const need=Math.max(12,maxPlan*1.8);
   return Math.ceil(need/10)*10;
 }
-
-function makeGroundNorthMarker(gridSize){
-  const g=new THREE.Group();
-  const radius=Math.max(1.05,Math.min(2.8,gridSize*.075));
-  const red=0xcf3434,dark=0x7b2a2a;
-
-  // Ring on the grid.
-  const ringPts=[];
-  for(let i=0;i<=64;i++){
-    const a=i/64*Math.PI*2;
-    ringPts.push(new THREE.Vector3(Math.cos(a)*radius,.018,Math.sin(a)*radius))
-  }
-  const ring=new THREE.Line(
-    new THREE.BufferGeometry().setFromPoints(ringPts),
-    new THREE.LineBasicMaterial({color:dark,transparent:true,opacity:.65})
-  );
-  g.add(ring);
-
-  // Large arrow permanently pointing to geographic North (-Z).
-  const arrow=new THREE.ArrowHelper(
-    new THREE.Vector3(0,0,-1),
-    new THREE.Vector3(0,.025,radius*.55),
-    radius*1.65,
-    red,
-    radius*.43,
-    radius*.22
-  );
-  g.add(arrow);
-
-  // Crosshair makes the symbol easy to locate on a large grid.
-  const cross=new THREE.LineSegments(
-    new THREE.BufferGeometry().setFromPoints([
-      new THREE.Vector3(-radius*.72,.019,0),new THREE.Vector3(radius*.72,.019,0),
-      new THREE.Vector3(0,.019,-radius*.72),new THREE.Vector3(0,.019,radius*.72)
-    ]),
-    new THREE.LineBasicMaterial({color:0x8b9ba0,transparent:true,opacity:.52})
-  );
-  g.add(cross);
-
-  // Small 3D "N" plaque made from two bars + diagonal so it remains visible
-  // without external fonts or textures.
-  const nMat=new THREE.MeshBasicMaterial({color:red,side:THREE.DoubleSide});
-  const barGeo=new THREE.BoxGeometry(radius*.09,.035,radius*.50);
-  const left=new THREE.Mesh(barGeo,nMat),right=new THREE.Mesh(barGeo,nMat);
-  left.position.set(-radius*.22,.04,-radius*1.06);
-  right.position.set(radius*.22,.04,-radius*1.06);
-  g.add(left,right);
-  const diag=new THREE.Mesh(new THREE.BoxGeometry(radius*.09,.035,radius*.62),nMat);
-  diag.position.set(0,.041,-radius*1.06);
-  diag.rotation.y=-Math.atan2(radius*.44,radius*.50);
-  g.add(diag);
-
-  return g
-}
-
 function rebuildMetricGrid(sc,group){
   const b=modelBounds(group);if(!b)return;
   const gridSize=niceGridSize(b.maxPlan);
-
   if(sc.userData.metricGrid)sc.remove(sc.userData.metricGrid);
   if(sc.userData.ground)sc.remove(sc.userData.ground);
   if(sc.userData.northArrow){sc.remove(sc.userData.northArrow);sc.userData.northArrow=null}
 
-  // 1 división = 1 metro.
   const divisions=Math.max(10,Math.round(gridSize));
   const grid=new THREE.GridHelper(gridSize,divisions,0x83979e,0xcbd6d9);
-  grid.position.y=.002;
-  grid.material.transparent=true;
-  grid.material.opacity=.72;
-  sc.add(grid);
-  sc.userData.metricGrid=grid;
+  grid.position.y=.002;grid.material.transparent=true;grid.material.opacity=.72;
+  sc.add(grid);sc.userData.metricGrid=grid;
 
   const groundSize=gridSize*1.35;
   const ground=new THREE.Mesh(
     new THREE.PlaneGeometry(groundSize,groundSize),
     new THREE.MeshStandardMaterial({color:0xdde4e5,roughness:1})
   );
-  ground.rotation.x=-Math.PI/2;
-  ground.position.y=-.006;
-  ground.receiveShadow=true;
-  sc.add(ground);
-  sc.userData.ground=ground;
-
-  // Segundo Norte: grande, físico y unido a la cuadrícula.
-  // Se coloca fuera de la envolvente del conjunto para reducir la posibilidad
-  // de que un bloque lo tape, pero sigue desplazándose/rotando con la vista 3D.
-  const marker=makeGroundNorthMarker(gridSize);
-  const corner=gridSize*.39;
-  marker.position.set(-corner,.01,corner);
-  sc.add(marker);
-  sc.userData.northArrow=marker;
-
+  ground.rotation.x=-Math.PI/2;ground.position.y=-.006;ground.receiveShadow=true;
+  sc.add(ground);sc.userData.ground=ground;
   sc.userData.gridSize=gridSize;
   updateNorthHUD()
 }
@@ -485,56 +404,8 @@ function bindPicking(ren,cam,getGroup){
     if(resolved)select3DObject(resolved.type,resolved.index,resolved.blockIndex)
   })
 }
-function select3DObject(type,index,blockIndex=0){
-  // Primero activamos el bloque SIN borrar la selección que estamos creando.
-  setActiveBlock(blockIndex,false,true);
-  SEL.type=type;
-  SEL.index=index;
-  SEL.blockIndex=blockIndex;
-
-  refresh3DSelection();
-  renderSelectionInspector();
-  updateSelectedSunPanel();
-  updateAllFacadeLabels();
-
-  // Mantiene la tarjeta inferior sincronizada incluso si el análisis diario
-  // todavía no se había renderizado después de modificar la geometría.
-  if((type==='facade'||type==='cover') && !lastSunResults){
-    updateDailySunDashboard()
-  }
-}
-function refresh3DSelection(){
-  [buildingGroup,solarBuilding].forEach(g=>{
-    if(!g?.userData)return;
-
-    (g.userData.facades||[]).forEach(m=>{
-      const u=m.userData;
-      const on=SEL.type==='facade'&&SEL.index===u.index&&SEL.blockIndex===u.blockIndex;
-      m.material.opacity=on?.58:.025;
-      m.material.color.set(on?0xff2f8a:0x86b817);
-      m.material.depthTest=!on;
-      m.renderOrder=on?30:2
-    });
-
-    (g.userData.vertices||[]).forEach(m=>{
-      const u=m.userData;
-      const on=SEL.type==='vertex'&&SEL.index===u.index&&SEL.blockIndex===u.blockIndex;
-      m.material.opacity=on?1:.55;
-      m.material.color.set(on?0xf0a500:0x334d58);
-      m.scale.setScalar(on?1.45:1);
-      m.renderOrder=on?31:3
-    });
-
-    (g.userData.covers||[]).forEach(m=>{
-      const u=m.userData;
-      const on=SEL.type==='cover'&&SEL.blockIndex===u.blockIndex;
-      m.material.opacity=on?.48:.04;
-      m.material.color.set(on?0xffd51f:0xf0b523);
-      m.material.depthTest=!on;
-      m.renderOrder=on?29:1
-    })
-  })
-}
+function select3DObject(type,index,blockIndex=0){SEL.type=type;SEL.index=index;SEL.blockIndex=blockIndex;setActiveBlock(blockIndex,false);refresh3DSelection();renderSelectionInspector();updateSelectedSunPanel();updateAllFacadeLabels()}
+function refresh3DSelection(){[buildingGroup,solarBuilding].forEach(g=>{if(!g?.userData)return;(g.userData.facades||[]).forEach(m=>{const u=m.userData,on=SEL.type==='facade'&&SEL.index===u.index&&SEL.blockIndex===u.blockIndex;m.material.opacity=on?.34:.025});(g.userData.vertices||[]).forEach(m=>{const u=m.userData,on=SEL.type==='vertex'&&SEL.index===u.index&&SEL.blockIndex===u.blockIndex;m.material.opacity=on?1:.55;m.material.color.set(on?0xf0a500:0x334d58);m.scale.setScalar(on?1.45:1)});(g.userData.covers||[]).forEach(m=>{const u=m.userData,on=SEL.type==='cover'&&SEL.blockIndex===u.blockIndex;m.material.opacity=on?.32:.04})})}
 function renderSelectionInspector(){const bi=SEL.blockIndex??S.activeBlock,b=S.blocks[bi];if(!b)return;if(SEL.type==='cover'){const r=(lastRoofResults||[]).find(x=>x.blockIndex===bi)||computeRoofDaily(b,bi),mins=+$('time').value,sun=solarPosition(currentDateAtMinutes(mins),+$('lat').value,+$('lon').value,+$('tz').value);$('selection-panel').innerHTML=`<h3>${r.id} · ${b.name}</h3><div class="facade-inspector"><div class="facade-title">Cubierta horizontal · altura ${Number(b.height).toFixed(2)} m</div><div class="facade-grid"><div><span>Sol diario</span><strong>${formatHours(r.minutes)}</strong></div><div><span>Día solar</span><strong>${daylightMinutes()?Math.round(r.minutes/daylightMinutes()*100):0}%</strong></div><div><span>Captación geométrica</span><strong>${r.geomEquivalentHours.toFixed(1).replace('.',',')} h-eq</strong></div><div><span>Estado actual</span><strong>${isRoofSunlit(roofDescriptor(b,bi),sun)?'SOL DIRECTO':'SIN SOL'}</strong></div></div></div>`;return}if(SEL.type==='vertex'){const pt=worldPolygon(b)?.[SEL.index];if(!pt)return;$('selection-panel').innerHTML=`<h3>${blockCode(bi)} · VÉRTICE V${SEL.index+1}</h3><div class="vertex3d-info"><strong>${b.name}</strong><br>X: ${pt.x.toFixed(2)} m<br>Y: ${pt.z.toFixed(2)} m<br><br>En PLANTA mantén presionado el punto y arrástralo.</div>`;return}if(SEL.type==='facade'){const f=facadeDescriptors(b,bi)[SEL.index];if(!f)return;const rec=(lastSunResults||[]).find(x=>x.blockIndex===bi&&x.index===SEL.index),cur=currentFacadeSunState(f);$('selection-panel').innerHTML=`<h3>${f.id} · ${b.name}</h3><div class="facade-inspector"><div class="facade-title">${f.orientation} · ${f.az.toFixed(1)}° · altura ${f.height.toFixed(2)} m</div><div class="facade-grid"><div><span>Longitud</span><strong>${f.len.toFixed(2)} m</strong></div><div><span>Azimut</span><strong>${f.az.toFixed(1)}°</strong></div><div><span>Sol diario</span><strong>${rec?formatHours(rec.minutes):'—'}</strong></div><div><span>Bloque</span><strong>${blockCode(bi)}</strong></div></div><div class="facade-state ${cur?'on':'off'}">${cur?'SOL DIRECTO AHORA':'SIN SOL DIRECTO AHORA'}</div></div>`}}
 function resize3D(){[['three-stage',camera,renderer],['three-solar',solarCamera,solarRenderer]].forEach(([id,cam,ren])=>{if(!ren)return;const r=$(id).getBoundingClientRect();if(r.width&&r.height){ren.setSize(r.width,r.height,false);cam.aspect=r.width/r.height;cam.updateProjectionMatrix()}})}
 function animate(){updateAllFacadeLabels();requestAnimationFrame(animate);controls?.update();solarControls?.update();renderer?.render(scene,camera);solarRenderer?.render(solarScene,solarCamera)}
@@ -572,63 +443,7 @@ function trackHTML(segments){
   return segments.map(([a,b])=>`<span class="sun-segment selfshade" style="left:${(a/1440*100).toFixed(3)}%;width:${((b-a)/1440*100).toFixed(3)}%"></span>`).join('')
 }
 function updateDailySunDashboard(){const grid=$('sun-hours-grid');if(!grid)return;const closed=S.blocks.filter(b=>b.closed&&b.pts.length>=3);if(!closed.length){lastSunResults=null;lastRoofResults=[];lastRoofResult=null;grid.innerHTML='<div class="sun-empty">Dibuja y cierra al menos un bloque para obtener el análisis diario del conjunto.</div>';$('daylight-out').textContent='—';updateSelectedSunPanel();return}lastSunResults=computeDailySunHours();lastRoofResults=computeAllRoofDaily();lastRoofResult=lastRoofResults[0]||null;$('daylight-out').textContent=formatHours(daylightMinutes());let out='';S.blocks.forEach((b,bi)=>{if(!b.closed)return;const code=blockCode(bi),color=BLOCK_COLORS[bi%BLOCK_COLORS.length],faces=lastSunResults.filter(r=>r.blockIndex===bi),roof=lastRoofResults.find(r=>r.blockIndex===bi);out+=`<div class="sun-block-heading" style="--block-color:${color}"><b>${code} · ${b.name}</b><span>altura ${Number(b.height||2.4).toFixed(1).replace('.',',')} m · ${faces.length} fachadas</span></div>`;out+=faces.map(r=>`<article class="facade-sun-card ${SEL.type==='facade'&&SEL.blockIndex===bi&&SEL.index===r.index?'active':''}" data-face-block="${bi}" data-face-index="${r.index}"><div class="facade-sun-head"><div><strong>${r.id} · ${r.orientation}</strong><span>${r.az.toFixed(1)}° · ${r.len.toFixed(2)} m <span class="block-badge">${code}</span></span></div><span class="sun-hours">${formatHours(r.minutes)}</span></div><div class="sun-track">${trackHTML(r.segments)}</div><div class="sun-range"><span>${formatClock(r.first)}</span><span>${formatClock(r.last)}</span></div></article>`).join('');if(roof)out+=`<article class="facade-sun-card ${SEL.type==='cover'&&SEL.blockIndex===bi?'active':''}" data-cover-block="${bi}"><div class="facade-sun-head"><div><strong>${roof.id} · Cubierta</strong><span>Horizontal</span></div><span class="sun-hours">${formatHours(roof.minutes)}</span></div><div class="sun-track">${trackHTML(roof.segments)}</div><div class="sun-range"><span>${formatClock(roof.first)}</span><span>${formatClock(roof.last)}</span></div><div class="coverage-note">Sombras entre bloques incluidas</div></article>`});grid.innerHTML=out;qsa('[data-face-block]').forEach(el=>el.onclick=()=>select3DObject('facade',+el.dataset.faceIndex,+el.dataset.faceBlock));qsa('[data-cover-block]').forEach(el=>el.onclick=()=>select3DObject('cover',0,+el.dataset.coverBlock));renderSelectionInspector();updateSelectedSunPanel()}
-function updateSelectedSunPanel(){
-  if(SEL.type==='cover'){
-    const b=S.blocks[SEL.blockIndex];
-    let r=(lastRoofResults||[]).find(x=>x.blockIndex===SEL.blockIndex);
-    if(!r&&b?.closed)r=computeRoofDaily(b,SEL.blockIndex);
-    if(r){
-      $('selected-facade-name').textContent=`${r.id} · Cubierta`;
-      $('selected-facade-detail').textContent=`${r.blockName||b?.name||''} · superficie horizontal superior · sombras producidas por los demás bloques incluidas.`;
-      $('selected-az').textContent='Horizontal';
-      $('selected-hours').textContent=formatHours(r.minutes);
-      $('selected-first').textContent=formatClock(r.first);
-      $('selected-last').textContent=formatClock(r.last);
-      $('selected-track').innerHTML=trackHTML(r.segments);
-      qsa('.facade-sun-card').forEach(c=>c.classList.remove('active'));
-      document.querySelector(`[data-cover-block="${r.blockIndex}"]`)?.classList.add('active');
-      return
-    }
-  }
-
-  if(SEL.type!=='facade'){
-    $('selected-facade-name').textContent='Ninguna';
-    $('selected-facade-detail').textContent='Haz clic sobre una fachada del modelo 3D o del análisis solar.';
-    ['selected-az','selected-hours','selected-first','selected-last'].forEach(id=>$(id).textContent='—');
-    $('selected-track').innerHTML='';
-    return
-  }
-
-  const b=S.blocks[SEL.blockIndex];
-  const f=b?.closed?facadeDescriptors(b,SEL.blockIndex)[SEL.index]:null;
-  let r=(lastSunResults||[]).find(x=>x.blockIndex===SEL.blockIndex&&x.index===SEL.index);
-
-  // Si la geometría cambió, calcula sólo la fachada seleccionada para no dejar
-  // el panel inferior vacío.
-  if(!r&&f){
-    const step=5,lat=+$('lat').value,lon=+$('lon').value,tz=+$('tz').value,base=$('date').value;
-    let minutes=0,first=null,last=null,flags=[];
-    for(let m=0;m<1440;m+=step){
-      const d=new Date(base+'T00:00:00');d.setHours(Math.floor(m/60),m%60);
-      const sun=solarPosition(d,lat,lon,tz),on=isFacadeSunlit(f,sun,true);
-      flags.push(on);
-      if(on){minutes+=step;if(first==null)first=m;last=m+step}
-    }
-    r={...f,minutes,first,last,segments:contiguousSegments(flags,step)}
-  }
-  if(!r)return;
-
-  $('selected-facade-name').textContent=`${r.id} · ${r.orientation}`;
-  $('selected-facade-detail').textContent=`${r.blockName||b?.name||''} · longitud ${r.len.toFixed(2)} m · altura ${r.height.toFixed(2)} m · análisis con autosombra y sombras del conjunto.`;
-  $('selected-az').textContent=`${r.az.toFixed(1)}°`;
-  $('selected-hours').textContent=formatHours(r.minutes);
-  $('selected-first').textContent=formatClock(r.first);
-  $('selected-last').textContent=formatClock(r.last);
-  $('selected-track').innerHTML=trackHTML(r.segments);
-
-  qsa('.facade-sun-card').forEach(c=>c.classList.remove('active'));
-  document.querySelector(`[data-face-block="${r.blockIndex}"][data-face-index="${r.index}"]`)?.classList.add('active')
-}
+function updateSelectedSunPanel(){if(SEL.type==='cover'){const r=(lastRoofResults||[]).find(x=>x.blockIndex===SEL.blockIndex);if(r){$('selected-facade-name').textContent=`${r.id} · Cubierta`;$('selected-facade-detail').textContent=`${r.blockName} · sombras entre bloques incluidas.`;$('selected-az').textContent='Horizontal';$('selected-hours').textContent=formatHours(r.minutes);$('selected-first').textContent=formatClock(r.first);$('selected-last').textContent=formatClock(r.last);$('selected-track').innerHTML=trackHTML(r.segments);return}}if(SEL.type!=='facade'){$('selected-facade-name').textContent='Ninguna';$('selected-facade-detail').textContent='Haz clic sobre una fachada del modelo 3D o del análisis solar.';['selected-az','selected-hours','selected-first','selected-last'].forEach(id=>$(id).textContent='—');$('selected-track').innerHTML='';return}const r=(lastSunResults||[]).find(x=>x.blockIndex===SEL.blockIndex&&x.index===SEL.index);if(!r)return;$('selected-facade-name').textContent=`${r.id} · ${r.orientation}`;$('selected-facade-detail').textContent=`${r.blockName} · longitud ${r.len.toFixed(2)} m · altura ${r.height.toFixed(2)} m · sombras del conjunto incluidas.`;$('selected-az').textContent=`${r.az.toFixed(1)}°`;$('selected-hours').textContent=formatHours(r.minutes);$('selected-first').textContent=formatClock(r.first);$('selected-last').textContent=formatClock(r.last);$('selected-track').innerHTML=trackHTML(r.segments)}
 function updateSunPath(){
   if(!solarScene||!sunOrb)return;if(sunPathLine)solarScene.remove(sunPathLine);
   const pts=[],base=$('date').value,lat=+$('lat').value,lon=+$('lon').value,tz=+$('tz').value,r=20;
