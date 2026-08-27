@@ -1,9 +1,15 @@
 /* HIGROLAB — Service Worker
  * Cache-first para el "app shell" (HTML/CSS/JS propios) con actualización
- * en segundo plano (stale-while-revalidate), y cache runtime para three.js
- * (CDN) para que Solar Studio también abra sin conexión tras la primera visita.
+ * en segundo plano, y cache runtime para three.js (CDN) para que Solar
+ * Studio también abra sin conexión tras la primera visita.
+ *
+ * v2: corrige un bug de la versión anterior — si no había nada en caché Y
+ * la red fallaba, el fetch handler podía terminar entregando "undefined"
+ * al navegador, y Chrome lo reporta como net::ERR_FAILED (parece el sitio
+ * roto, aunque el deploy esté perfecto). Ahora siempre se entrega una
+ * Response válida.
  */
-const VERSION = 'higrolab-v8.10.1-pwa1';
+const VERSION = 'higrolab-v8.10.1-pwa2';
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -46,12 +52,23 @@ const SHELL_FILES = [
   '/icons/apple-touch-icon.png'
 ];
 
+const OFFLINE_FALLBACK = () => new Response(
+  'HIGROLAB no pudo cargar este recurso (sin conexión y sin copia en caché todavía). Vuelve a intentarlo con internet al menos una vez para que quede disponible offline.',
+  { status: 503, statusText: 'Offline', headers: { 'Content-Type': 'text/plain; charset=utf-8' } }
+);
+
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(SHELL_CACHE)
-      .then((cache) => cache.addAll(SHELL_FILES))
-      .then(() => self.skipWaiting())
-      .catch((err) => console.warn('[SW] precache falló para algún recurso', err))
+    caches.open(SHELL_CACHE).then((cache) =>
+      // Cachea cada archivo por separado: si uno falla (404, red lenta,
+      // etc.) el resto igual queda precacheado, en vez de que cache.addAll()
+      // aborte todo el precache por un solo recurso.
+      Promise.allSettled(
+        SHELL_FILES.map((file) =>
+          cache.add(file).catch((err) => console.warn('[SW] no se pudo precachear', file, err))
+        )
+      )
+    ).then(() => self.skipWaiting())
   );
 });
 
@@ -81,36 +98,45 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
 
   if (isSameOrigin(url)) {
-    // Stale-while-revalidate para el app shell: responde rápido desde cache
-    // y actualiza en segundo plano para la próxima visita.
-    event.respondWith(
-      caches.match(request).then((cached) => {
-        const network = fetch(request)
+    event.respondWith((async () => {
+      const cached = await caches.match(request);
+      if (cached) {
+        // Respuesta rápida desde caché; actualiza en segundo plano sin
+        // bloquear ni poder romper esta respuesta si la red falla.
+        fetch(request)
           .then((response) => {
             if (response && response.ok) {
-              const clone = response.clone();
-              caches.open(SHELL_CACHE).then((cache) => cache.put(request, clone));
+              caches.open(SHELL_CACHE).then((cache) => cache.put(request, response));
             }
-            return response;
           })
-          .catch(() => cached);
-        return cached || network;
-      })
-    );
+          .catch(() => { /* sin conexión: se queda con lo cacheado, sin problema */ });
+        return cached;
+      }
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) {
+          caches.open(SHELL_CACHE).then((cache) => cache.put(request, response.clone()));
+        }
+        return response;
+      } catch (err) {
+        return OFFLINE_FALLBACK();
+      }
+    })());
     return;
   }
 
   if (isRuntimeCdn(url)) {
-    event.respondWith(
-      caches.open(RUNTIME_CACHE).then((cache) =>
-        cache.match(request).then((cached) => {
-          if (cached) return cached;
-          return fetch(request).then((response) => {
-            if (response && response.ok) cache.put(request, response.clone());
-            return response;
-          });
-        })
-      )
-    );
+    event.respondWith((async () => {
+      const cache = await caches.open(RUNTIME_CACHE);
+      const cached = await cache.match(request);
+      if (cached) return cached;
+      try {
+        const response = await fetch(request);
+        if (response && response.ok) cache.put(request, response.clone());
+        return response;
+      } catch (err) {
+        return OFFLINE_FALLBACK();
+      }
+    })());
   }
 });
